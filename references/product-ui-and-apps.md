@@ -26,6 +26,10 @@ Les tableaux ratés ruinent une web app. Applique ces standards :
 4. **Zéro débordement de texte** : Utilise `truncate` (`max-w-[220px]`) sur les libellés longs, et garde le tableau dans un conteneur `overflow-x-auto` sur mobile.
 5. **Actions contextuelles propres** : Affiche les boutons d'action secondaires (modifier, copier, menu `...`) à pleine opacité au `:hover` ou `:focus-within` de la ligne, sans jamais faire bouger la largeur des colonnes (`opacity-0 group-hover:opacity-100`).
 6. **Tri & Filtres instantanés** : Indique clairement la colonne triée (flèche subtile) et affiche des filtres actifs sous forme de pilules supprimables en 1 clic.
+7. **Sélection & actions de masse** : checkbox de ligne, état indéterminé, barre d'actions contextuelle, confirmation pour le destructif.
+8. **Grands volumes** : virtualise au-delà de ~200 lignes (`@tanstack/react-virtual`) ou pagine côté serveur. Ne rends jamais 5 000 lignes.
+9. **États complets** : chargement (skeleton de lignes), vide avec CTA, erreur avec réessai, succès de mutation annoncé (`aria-live`).
+10. **Accessibilité** : `table` natif quand c'est tabulaire, `caption`/`aria-label`, en-têtes `scope`, tri annoncé (`aria-sort`), focus visible sur les actions de ligne.
 
 ---
 
@@ -35,6 +39,19 @@ Les tableaux ratés ruinent une web app. Applique ces standards :
   - Fermeture immédiate avec `Escape` et clic sur l'overlay.
   - Focus automatique sur le premier champ de saisie à l'ouverture (Focus Trap actif).
   - Pour éditer un enregistrement dans un tableau sans perdre le contexte de la liste, privilégie un **Side Drawer à droite** (`420px - 520px`) plutôt qu'une modale centrée.
+
+### Recette Cmd+K (minimum viable, niveau Linear)
+
+1. **Ouverture** : `Cmd+K` / `Ctrl+K` global, `Échap` ferme, focus rendu au déclencheur.
+2. **Structure** : un champ, des groupes (`Navigation`, `Actions`, `Récents`), des résultats, un footer de raccourcis.
+3. **Filtrage** : recherche par titre + synonymes + initiales ; debounce 80–120 ms ; pas de fetch à chaque frappe si les données sont locales.
+4. **Clavier** : `↑`/`↓` déplacent la sélection, `Entrée` active, `Tab` reste dans le dialogue, `Échap` ferme.
+5. **ARIA** : `role="dialog"` + `aria-modal="true"`, champ `role="combobox"`, liste `role="listbox"`, option `role="option"` + `aria-selected`, `aria-activedescendant` sur l'élément actif.
+6. **États** : vide (« Aucun résultat pour “x” »), chargement, erreur, récents vides.
+7. **Actions vs navigation** : une action destructive demande confirmation, une navigation ferme la palette.
+8. **Performance** : ouvre la palette sans bloquer le rendu ; précharge les données au premier `Cmd+K` si nécessaire.
+
+Ne réinvente pas le focus trap : Base UI / Radix / React Aria fournissent le comportement.
 
 ---
 
@@ -48,7 +65,25 @@ Les tableaux ratés ruinent une web app. Applique ces standards :
 ---
 
 ## 5. Dataviz & Graphiques Propres
-- **Zéro "Chart Junk"** : Pas de bordures lourdes, pas d'effets 3D, pas de grilles horizontales et verticales épaisses simultanées. Garde uniquement de très fines lignes guides horizontales (`oklch(1 0 0 / 0.05)` ou `oklch(0 0 0 / 0.05)`).
-- **Couleurs distinctes OKLCH** : Pour comparer plusieurs séries, espace les teintes `H` d'au moins `45°` à `60°` à luminosité égale pour rester lisible même pour les daltoniens.
-- **Tooltips chirurgicaux** : Survol fluide avec une ligne verticale guide (`crosshair`), dates nettes et valeurs alignées avec `tabular-nums`.
-- **KPI Cards** : Un grand chiffre lisible (`28px - 36px`), le libellé au-dessus en plus petit, et un indicateur de tendance (`+12.4%` vert sauge ou `-3.1%` corail doux) — pas plus de 3 informations par carte KPI.
+
+### Choisir la librairie
+- **Recharts** : dashboards simples, courbes/barres standard, API React rapide.
+- **visx** : composants sur mesure, contrôle fin des axes et des marques.
+- **ECharts** : gros volumes, cartes, heatmaps, interactions riches ; attention au bundle.
+- **D3** : seulement pour une visualisation réellement atypique. Ne l'importe pas pour un line chart.
+
+### Règles de rendu
+- **Zéro "Chart Junk"** : pas de bordures lourdes, pas d'effets 3D, pas de grilles horizontales et verticales épaisses simultanées. Garde de très fines lignes guides horizontales (`oklch(1 0 0 / 0.05)` ou `oklch(0 0 0 / 0.05)`).
+- **Couleurs distinctes OKLCH** : pour plusieurs séries, espace les teintes `H` d'au moins `45°–60°` à luminosité égale, et ne t'appuie pas uniquement sur la couleur (motif, trait, label direct).
+- **Axes** : unités explicites, pas de double axe Y (il ment), pas d'axe tronqué pour une barre, ligne de base à zéro pour les barres.
+- **Tooltips chirurgicaux** : ligne verticale guide (`crosshair`), dates nettes, valeurs `tabular-nums`, pas de tooltip qui masque le point.
+- **Légende** : directe (label au bout de la ligne) plutôt qu'une boîte de légende quand c'est possible.
+- **Responsive** : le graphe s'adapte au conteneur, pas au viewport ; cache les ticks mineurs sur mobile.
+- **KPI Cards** : un grand chiffre (`28–36 px`), le libellé au-dessus, une tendance (`+12,4 %`) — pas plus de 3 informations par carte.
+
+### États & accessibilité
+- Chargement : skeleton qui reprend la forme du graphe, pas un spinner nu.
+- Vide : explication + action, pas un cadre blanc.
+- Erreur : message + réessai, pas de graphique cassé.
+- Accessibilité : `role="img"` + `aria-label` résumant la tendance, ou un tableau de données masqué visuellement mais accessible. Un canvas sans alternative est invisible pour un lecteur d'écran.
+- Ne fais pas dépendre une information critique du survol seul : elle doit être lisible au clavier ou dans le tableau.

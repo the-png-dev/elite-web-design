@@ -1,44 +1,80 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   ELITE DESIGN TOKENS v3 — Tailwind CSS v4 (@theme inline)
-   Support natif Light Editorial & Dark Precision via [data-theme] ou système.
-   Modifie --hue-neutral et --hue-accent pour calibrer toute la marque.
+   ELITE DESIGN TOKENS v4 — Tailwind CSS v4
+   --------------------------------------------------------------------------
+   ENTRYPOINT COMPLET, pas un partial.
+   - Projet neuf : importez ce fichier comme unique feuille Tailwind.
+   - Projet existant : copiez les blocs ci-dessous dans votre feuille qui
+     contient déjà `@import "tailwindcss";` et supprimez la première ligne.
+
+   Thème : `[data-theme="light"|"dark"]` fait foi. Sans attribut, le système
+   est suivi via `prefers-color-scheme`. Le variant Tailwind `dark:` est
+   aligné sur cette stratégie (voir `@custom-variant` plus bas).
+
+   Calibration : modifiez `--hue-neutral` et `--hue-accent` pour déplacer
+   toute la marque. Les valeurs L/C sont calibrées pour WCAG AA ; toute
+   modification doit passer `npm run check:contrast`.
    ========================================================================== */
 
 :root {
-  --hue-neutral: 250; /* 250 = Technique froid | 75 = Éditorial papier chaud */
-  --hue-accent: 255;
+  --hue-neutral: 250; /* 250 = technique froid | 75 = éditorial papier chaud */
+  --hue-accent: 45; /* 45 = ambre par défaut | 255 = bleu technique (à justifier) */
 
-  /* --- LIGHT EDITORIAL (Défaut ou [data-theme="light"]) --- */
+  /* Fontes (remplacées par les thèmes de marque) */
+  --f-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --f-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* --- LIGHT EDITORIAL (défaut) --- */
+  color-scheme: light;
+
   --surface-0: oklch(0.985 0.005 var(--hue-neutral));
-  --surface-1: oklch(1 0 0);
+  --surface-1: oklch(0.995 0.003 var(--hue-neutral));
   --surface-2: oklch(0.955 0.007 var(--hue-neutral));
 
   --border-subtle: oklch(0 0 0 / 0.07);
   --border-strong: oklch(0 0 0 / 0.14);
-  --specular-top: oklch(1 0 0 / 0.8);
+  --specular-top: oklch(0 0 0 / 0.04); /* reflet : lumière en dark, ombre douce en light */
+  --spotlight: oklch(0 0 0 / 0.045);
 
   --ink-primary: oklch(0.18 0.015 var(--hue-neutral));
   --ink-secondary: oklch(0.45 0.012 var(--hue-neutral));
-  --ink-muted: oklch(0.60 0.010 var(--hue-neutral));
+  --ink-muted: oklch(0.53 0.010 var(--hue-neutral)); /* AA sur surface-0 et surface-2 */
 
-  --accent-base: oklch(0.55 0.20 var(--hue-accent));
+  --accent-base: oklch(0.53 0.19 var(--hue-accent));
   --accent-ink: oklch(0.98 0.005 var(--hue-accent));
-  --accent-soft: oklch(0.55 0.20 var(--hue-accent) / 0.10);
+  --accent-soft: oklch(0.53 0.19 var(--hue-accent) / 0.10);
 
-  /* Sémantique App / Dashboard (OKLCH calibré) */
-  --status-success: oklch(0.58 0.16 152);
-  --status-warning: oklch(0.68 0.16 75);
-  --status-danger: oklch(0.58 0.20 25);
+  /* Sémantique app / dashboard — calibrée pour du texte, pas seulement des icônes */
+  --status-success: oklch(0.50 0.15 152);
+  --status-warning: oklch(0.50 0.13 75);
+  --status-danger: oklch(0.54 0.19 25);
 
-  /* Rayons concentriques */
-  --radius-outer: 1.25rem; /* 20px */
-  --radius-inner: 0.75rem; /* 12px */
+  /* Rayons concentriques : inner = outer - padding - border */
+  --r-outer: 1.25rem; /* 20px */
+  --r-inner: 0.75rem; /* 12px */
+  --r-xs: 0.375rem; /* 6px */
+
+  --shadow-card: 0 12px 32px -12px oklch(0 0 0 / 0.16);
+  --shadow-float: 0 16px 48px -16px oklch(0 0 0 / 0.22);
+
+  /* Durées de mouvement (cohérentes avec motion-physics.md) */
+  --duration-instant: 100ms;
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 400ms;
+  --duration-reveal: 700ms;
+  --duration-cinematic: 1200ms;
+
+  /* Grain organique */
+  --grain-opacity: 0.025;
 }
 
 /* --- DARK PRECISION --- */
 :root[data-theme="dark"] {
+  color-scheme: dark;
+
   --surface-0: oklch(0.125 0.012 var(--hue-neutral));
   --surface-1: oklch(0.165 0.014 var(--hue-neutral));
   --surface-2: oklch(0.205 0.016 var(--hue-neutral));
@@ -46,10 +82,11 @@
   --border-subtle: oklch(1 0 0 / 0.08);
   --border-strong: oklch(1 0 0 / 0.16);
   --specular-top: oklch(1 0 0 / 0.08);
+  --spotlight: oklch(1 0 0 / 0.07);
 
   --ink-primary: oklch(0.94 0.008 var(--hue-neutral));
   --ink-secondary: oklch(0.69 0.012 var(--hue-neutral));
-  --ink-muted: oklch(0.50 0.012 var(--hue-neutral));
+  --ink-muted: oklch(0.62 0.012 var(--hue-neutral)); /* AA sur surface-0 et surface-2 */
 
   --accent-base: oklch(0.68 0.19 var(--hue-accent));
   --accent-ink: oklch(0.14 0.02 var(--hue-accent));
@@ -58,30 +95,72 @@
   --status-success: oklch(0.72 0.16 152);
   --status-warning: oklch(0.78 0.15 75);
   --status-danger: oklch(0.68 0.19 25);
+
+  --shadow-card: 0 12px 32px -12px oklch(0 0 0 / 0.5);
+  --shadow-float: 0 20px 56px -20px oklch(0 0 0 / 0.62);
+
+  --grain-opacity: 0.035;
 }
 
+/* Suivi système si aucun attribut n'est posé. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
     --surface-0: oklch(0.125 0.012 var(--hue-neutral));
     --surface-1: oklch(0.165 0.014 var(--hue-neutral));
     --surface-2: oklch(0.205 0.016 var(--hue-neutral));
+
     --border-subtle: oklch(1 0 0 / 0.08);
     --border-strong: oklch(1 0 0 / 0.16);
     --specular-top: oklch(1 0 0 / 0.08);
+    --spotlight: oklch(1 0 0 / 0.07);
+
     --ink-primary: oklch(0.94 0.008 var(--hue-neutral));
     --ink-secondary: oklch(0.69 0.012 var(--hue-neutral));
-    --ink-muted: oklch(0.50 0.012 var(--hue-neutral));
+    --ink-muted: oklch(0.62 0.012 var(--hue-neutral));
+
     --accent-base: oklch(0.68 0.19 var(--hue-accent));
     --accent-ink: oklch(0.14 0.02 var(--hue-accent));
     --accent-soft: oklch(0.68 0.19 var(--hue-accent) / 0.14);
+
     --status-success: oklch(0.72 0.16 152);
     --status-warning: oklch(0.78 0.15 75);
     --status-danger: oklch(0.68 0.19 25);
+
+    --shadow-card: 0 12px 32px -12px oklch(0 0 0 / 0.5);
+    --shadow-float: 0 20px 56px -20px oklch(0 0 0 / 0.62);
+
+    --grain-opacity: 0.035;
   }
 }
 
-/* @theme inline lie directement les classes Tailwind aux CSS vars dynamiques */
+/* Le variant `dark:` suit `[data-theme]` ET le système, comme les tokens. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not([data-theme]),
+      :root:not([data-theme]) *
+    ) {
+      @slot;
+    }
+  }
+}
+
+/* ==========================================================================
+   TOKENS TAILWIND
+   ========================================================================== */
+
 @theme inline {
+  /* Fontes — génèrent font-display / font-sans / font-mono */
+  --font-display: var(--f-display);
+  --font-sans: var(--f-body);
+  --font-mono: var(--f-mono);
+
+  /* Couleurs */
   --color-surface-0: var(--surface-0);
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
@@ -101,25 +180,59 @@
   --color-warning: var(--status-warning);
   --color-danger: var(--status-danger);
 
+  /* Rayons — génèrent rounded-outer / rounded-inner / rounded-xs */
+  --radius-outer: var(--r-outer);
+  --radius-inner: var(--r-inner);
+  --radius-xs: var(--r-xs);
+
   /* Courbes d'animation maîtresses */
   --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-quint-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-tactile: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Échelle typographique fluide */
+  /* Durées — génèrent duration-instant / fast / base / slow / reveal / cinematic */
+  --transition-duration-instant: var(--duration-instant);
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+  --transition-duration-slow: var(--duration-slow);
+  --transition-duration-reveal: var(--duration-reveal);
+  --transition-duration-cinematic: var(--duration-cinematic);
+
+  /* Échelle typographique fluide + metrics compagnes (line-height, tracking) */
   --text-display: clamp(2.75rem, 6vw + 1rem, 5.5rem);
+  --text-display--line-height: 0.96;
+  --text-display--letter-spacing: -0.035em;
+
   --text-h1: clamp(2rem, 3.5vw + 0.75rem, 3.5rem);
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -0.03em;
+
   --text-h2: clamp(1.5rem, 2vw + 0.5rem, 2.25rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.02em;
+
   --text-body: clamp(0.95rem, 0.25vw + 0.9rem, 1.0625rem);
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: -0.005em;
+
+  --text-eyebrow: 0.6875rem; /* 11px */
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.08em;
 }
 
 @layer base {
   html {
     background-color: var(--surface-0);
     color: var(--ink-primary);
+    font-family: var(--f-body);
     scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
   }
 
   h1, h2, h3, h4 {
@@ -129,17 +242,46 @@
   p {
     text-wrap: pretty;
   }
+
+  ::selection {
+    background-color: var(--accent-base);
+    color: var(--accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-base);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Les révélations Motion restent lisibles si le JS est coupé. */
+  @media (scripting: none) {
+    [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
 }
 
-/* --- UTILITAIRES DE CRAFT (Fonctionnent en React, Astro, Vue ou HTML pur) --- */
+/* ==========================================================================
+   UTILITAIRES DE CRAFT
+   ========================================================================== */
 
 @utility hairline-card {
   background-color: var(--surface-1);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-outer);
+  border-radius: var(--r-outer);
   box-shadow:
     inset 0 1px 0 0 var(--specular-top),
-    0 12px 32px -12px oklch(0 0 0 / 0.16);
+    var(--shadow-card);
 }
 
 @utility glass-floating {
@@ -157,25 +299,37 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 1.5rem;
   padding: 0.125rem 0.375rem;
   font-size: 0.6875rem;
   line-height: 1.2;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--f-mono);
   color: var(--ink-secondary);
   background-color: var(--surface-2);
   border: 1px solid var(--border-strong);
-  border-radius: 0.375rem;
+  border-radius: var(--r-xs);
   box-shadow: 0 1px 0 0 var(--border-strong);
 }
 
-/* Accordéon CSS pur sans JS (animer grid-template-rows de 0fr -> 1fr) */
+/* Accordéon CSS pur : grid-template-rows 0fr -> 1fr.
+   Usage : <div class="accordion-panel" data-open="true">…</div> */
 @utility accordion-panel {
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows 320ms var(--ease-expo-out);
+
+  & > * {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  &[data-open="true"],
+  &.is-open {
+    grid-template-rows: 1fr;
+  }
 }
 
-/* Animation native pour <dialog> ou [popover] via @starting-style */
+/* Apparition native pour <dialog> ou [popover] via @starting-style */
 dialog[open],
 [popover]:popover-open {
   opacity: 1;
@@ -192,14 +346,5 @@ dialog[open],
   [popover]:popover-open {
     opacity: 0;
     transform: translateY(8px) scale(0.97);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

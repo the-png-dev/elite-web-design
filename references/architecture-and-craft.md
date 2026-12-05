@@ -1,4 +1,4 @@
-# Les 12 Détails Invisibles des Grands Designers
+# Les 13 Détails Invisibles des Grands Designers
 
 Ce qui sépare un bon template d'un site d'exception réside dans la somme de micro-décisions optiques et techniques :
 
@@ -8,7 +8,9 @@ Ce qui sépare un bon template d'un site d'exception réside dans la somme de mi
    En mode clair, préfère une bordure ultra-fine `1px solid oklch(0 0 0 / 0.07)` combinée à une ombre très diffuse à plusieurs couches plutôt qu'une grosse ombre grise sale.
 
 2. **Rayons Concentriques Mathématiques**
-   Si une carte parente a `border-radius: 20px` et `padding: 8px`, son élément enfant direct (image, encart interne) DOIT avoir `border-radius: 12px` (`20 - 8 = 12`). Deux rayons identiques imbriqués créent une épaisseur visuelle disgracieuse dans les coins.
+   La formule complète est `inner = outer - padding - border`, **par coin** si le padding est asymétrique. Si le résultat est négatif, mets `0`.
+   Exemple : carte `border-radius: 20px`, `padding: 8px`, `border: 1px` → enfant `11px` (et non 12). Si le padding dépasse le rayon, l'enfant est carré.
+   Deux rayons identiques imbriqués créent une épaisseur visuelle disgracieuse dans les coins.
 
 3. **Alignement Optique (Optical Alignment)**
    Les mathématiques pures trompent l'œil :
@@ -43,3 +45,20 @@ Ce qui sépare un bon template d'un site d'exception réside dans la somme de mi
 
 12. **Gestion Propre des Couches (`z-index`)**
     Utilise une échelle stricte et `isolation: isolate` sur les sections complexes pour éviter la guerre des `z-[9999]`.
+
+    ```css
+    :root {
+      --z-base: 0;
+      --z-sticky: 10;
+      --z-dropdown: 20;
+      --z-overlay: 30;
+      --z-modal: 40;
+      --z-toast: 50;
+      --z-tooltip: 60;
+    }
+    ```
+
+    Une couche ne monte que si elle doit passer au-dessus de la précédente. `isolation: isolate` crée un contexte local et empêche un enfant de polluer le reste de la page.
+
+13. **Amélioration Progressive (No-JS)**
+    Le contenu critique ne doit pas dépendre du JS. Les révélations `whileInView` partent à `opacity: 0` côté serveur : ajoute `data-reveal` et le fallback `@media (scripting: none)` du starter. Les formulaires ont un fallback HTML, les liens sont de vrais liens, les menus restent utilisables sans hydratation.

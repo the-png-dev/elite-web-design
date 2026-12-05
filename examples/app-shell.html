@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Baseline — Vue d'ensemble</title>
+  <meta name="description" content="Baseline : observabilité de plateforme. Requêtes, latence, erreurs et déploiements en temps réel." />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var dark = saved === "dark" || (!saved && matchMedia("(prefers-color-scheme: dark)").matches);
+        var theme = dark ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: oklch(0.125 0.012 258);
+      --surface: oklch(0.165 0.014 258);
+      --surface-2: oklch(0.205 0.016 258);
+      --line: oklch(1 0 0 / 0.08);
+      --line-strong: oklch(1 0 0 / 0.16);
+      --ink: oklch(0.94 0.008 255);
+      --ink-2: oklch(0.69 0.012 255);
+      --ink-3: oklch(0.62 0.012 255);
+      --accent: oklch(0.805 0.145 74);
+      --accent-ink: oklch(0.22 0.03 74);
+      --success: oklch(0.72 0.16 152);
+      --warning: oklch(0.82 0.14 80);
+      --danger: oklch(0.68 0.19 25);
+      --display: "Geist", "SF Pro Display", ui-sans-serif, system-ui, sans-serif;
+      --body: "Geist", ui-sans-serif, system-ui, sans-serif;
+      --mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+      color-scheme: dark;
+    }
+    [data-theme="light"] {
+      --bg: oklch(0.985 0.005 250);
+      --surface: oklch(0.995 0.003 250);
+      --surface-2: oklch(0.955 0.007 250);
+      --line: oklch(0 0 0 / 0.07);
+      --line-strong: oklch(0 0 0 / 0.14);
+      --ink: oklch(0.18 0.015 250);
+      --ink-2: oklch(0.45 0.012 250);
+      --ink-3: oklch(0.53 0.010 250);
+      --accent: oklch(0.52 0.14 74);
+      --accent-ink: oklch(0.985 0.004 80);
+      --success: oklch(0.50 0.15 152);
+      --warning: oklch(0.50 0.13 75);
+      --danger: oklch(0.54 0.19 25);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--body); font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+    .mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .app { display: grid; grid-template-columns: 236px minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex; flex-direction: column; gap: 24px;
+      border-right: 1px solid var(--line); background: var(--surface);
+      padding: 16px 12px; overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; text-decoration: none; }
+    .brand-mark {
+      display: grid; place-items: center; width: 28px; height: 28px;
+      border-radius: 8px; background: var(--accent); color: var(--accent-ink);
+      font-family: var(--mono); font-size: 13px; font-weight: 600;
+    }
+    .brand-name { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-label { padding: 0 8px 6px; color: var(--ink-3); font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; min-height: 36px;
+      padding: 0 8px; border-radius: 8px; color: var(--ink-2);
+      text-decoration: none; font-size: 13px;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--ink); }
+    .nav-item[aria-current="page"] { background: var(--surface-2); color: var(--ink); font-weight: 500; }
+    .nav-item svg { flex: 0 0 16px; opacity: 0.8; }
+    .nav-badge { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+    .sidebar-foot { margin-top: auto; border-top: 1px solid var(--line); padding: 14px 8px 4px; }
+    .status-live { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 12px; }
+    .pulse { width: 7px; height: 7px; border-radius: 999px; background: var(--success); box-shadow: 0 0 0 4px color-mix(in oklch, var(--success) 18%, transparent); }
+
+    /* Shell + topbar */
+    .shell { display: flex; flex-direction: column; min-width: 0; height: 100dvh; }
+    .topbar {
+      display: flex; align-items: center; gap: 16px; min-height: 56px;
+      padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--surface);
+    }
+    .crumbs { display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 12px; }
+    .crumbs strong { color: var(--ink); font-weight: 500; }
+    .top-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .search-btn {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+      padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
+      background: var(--surface-2); color: var(--ink-3); font-size: 12px; cursor: pointer;
+    }
+    .search-btn:hover { border-color: var(--line-strong); color: var(--ink-2); }
+    kbd {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 20px;
+      padding: 2px 5px; border: 1px solid var(--line-strong); border-radius: 5px;
+      background: var(--surface); color: var(--ink-2); font-family: var(--mono); font-size: 10px;
+      box-shadow: 0 1px 0 var(--line-strong);
+    }
+    .icon-btn {
+      display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px;
+      border: 1px solid var(--line); border-radius: 8px;
+      background: transparent; color: var(--ink-2); cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+    [data-theme="light"] .icon-sun, [data-theme="dark"] .icon-moon { display: none; }
+    [data-theme="dark"] .icon-sun, [data-theme="light"] .icon-moon { display: block; }
+    .avatar {
+      display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2);
+      font-family: var(--mono); font-size: 11px;
+    }
+
+    /* Content */
+    .content { flex: 1; overflow-y: auto; padding: 24px 24px 56px; }
+    .page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .page-head h1 { margin: 0; font-size: 24px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; }
+    .page-head p { margin: 6px 0 0; color: var(--ink-3); font-size: 12px; }
+    .range {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px;
+      border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+      color: var(--ink-2); font-size: 12px; cursor: pointer;
+    }
+    .range:hover { border-color: var(--line-strong); }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 12px 32px -20px oklch(0 0 0 / 0.6);
+    }
+    .kpi { padding: 16px; }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { color: var(--ink-3); font-size: 11px; }
+    .kpi-value { margin: 10px 0 0; font-size: 28px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .kpi-foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; color: var(--ink-3); }
+    .trend { font-family: var(--mono); font-size: 10px; }
+    .trend.up { color: var(--success); }
+    .trend.down { color: var(--danger); }
+    .spark { margin-top: 10px; color: var(--accent); opacity: 0.9; }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    .card-title { margin: 0; font-size: 13px; font-weight: 500; }
+    .card-sub { color: var(--ink-3); font-size: 11px; }
+    .chart { padding: 16px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; color: var(--ink-3); font-size: 11px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+    .swatch.alt { background: var(--ink-3); }
+    .chart svg { display: block; width: 100%; height: auto; }
+
+    .incidents { padding: 4px 0; }
+    .incident { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .incident:last-child { border-bottom: 0; }
+    .incident-dot { width: 7px; height: 7px; margin-top: 6px; border-radius: 999px; background: var(--warning); }
+    .incident-title { margin: 0; font-size: 12px; font-weight: 500; }
+    .incident-meta { margin: 2px 0 0; color: var(--ink-3); font-size: 11px; }
+    .incident-time { color: var(--ink-3); font-family: var(--mono); font-size: 10px; white-space: nowrap; }
+    .empty {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 28px 16px; text-align: center;
+    }
+    .empty-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: var(--surface-2); color: var(--success); }
+    .empty p { margin: 0; font-size: 12px; }
+    .empty span { color: var(--ink-3); font-size: 11px; }
+
+    /* Table */
+    .table-card { margin-top: 12px; overflow: hidden; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 12px; }
+    thead th {
+      position: sticky; top: 0; z-index: 1; background: var(--surface);
+      border-bottom: 1px solid var(--line); padding: 10px 16px;
+      color: var(--ink-3); font-weight: 500; text-align: left; white-space: nowrap;
+    }
+    thead th.num { text-align: right; }
+    tbody td { padding: 11px 16px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: color-mix(in oklch, var(--surface-2) 55%, transparent); }
+    .svc { color: var(--ink); font-weight: 500; }
+    .env { font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px;
+      border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2);
+      font-size: 10px; font-family: var(--mono); color: var(--ink-2);
+    }
+    .pill::before { content: ""; width: 5px; height: 5px; border-radius: 999px; background: currentColor; }
+    .pill.ok { color: var(--success); }
+    .pill.warn { color: var(--warning); }
+    .pill.fail { color: var(--danger); }
+    .row-action {
+      opacity: 0; border: 1px solid var(--line); background: transparent; color: var(--ink-2);
+      border-radius: 6px; min-height: 24px; padding: 4px 8px; font-size: 10px; cursor: pointer;
+      transition: opacity 150ms var(--ease);
+    }
+    tbody tr:hover .row-action, tbody tr:focus-within .row-action { opacity: 1; }
+    .row-action:focus-visible { opacity: 1; }
+
+    /* Command palette */
+    .cmdk {
+      width: min(560px, calc(100% - 32px)); padding: 0; border: 1px solid var(--line-strong);
+      border-radius: 14px; background: var(--surface); color: var(--ink);
+      box-shadow: 0 32px 80px -32px oklch(0 0 0 / 0.7);
+    }
+    .cmdk::backdrop { background: oklch(0 0 0 / 0.55); backdrop-filter: blur(2px); }
+    .cmdk-box { display: flex; flex-direction: column; }
+    .cmdk-input {
+      width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent;
+      color: var(--ink); font: inherit; font-size: 14px; padding: 14px 16px; outline: none;
+    }
+    .cmdk-input::placeholder { color: var(--ink-3); }
+    .cmdk-list { list-style: none; margin: 0; padding: 6px; max-height: 320px; overflow-y: auto; }
+    .cmdk-option {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 9px 10px; border-radius: 8px; color: var(--ink-2); cursor: pointer; font-size: 13px;
+    }
+    .cmdk-option[aria-selected="true"] { background: var(--surface-2); color: var(--ink); }
+    .cmdk-option span:last-child { color: var(--ink-3); font-family: var(--mono); font-size: 10px; }
+    .cmdk-empty { padding: 20px 12px; color: var(--ink-3); font-size: 12px; text-align: center; }
+    .cmdk-foot {
+      display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 14px;
+      border-top: 1px solid var(--line); color: var(--ink-3); font-size: 10px;
+    }
+
+    .menu-btn { display: none; }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .menu-btn { display: grid; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row-action { display: none; }
+    }
+    @media (max-width: 560px) {
+      .content { padding: 16px 12px 40px; }
+      .topbar { padding: 0 12px; }
+      .kpis { grid-template-columns: 1fr; }
+      .page-head h1 { font-size: 20px; }
+      .search-btn span { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Navigation de l'application">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span class="brand-name">Baseline</span>
+      </a>
+
+      <nav class="nav-group" aria-label="Vues">
+        <span class="nav-label">Plateforme</span>
+        <a class="nav-item" href="#" aria-current="page">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Vue d'ensemble
+        </a>
+        <a class="nav-item" href="#deployments">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 17V7l8-4 8 4v10l-8 4-8-4Z"/><path d="M4 7l8 4 8-4M12 21V11"/></svg>
+          Déploiements
+          <span class="nav-badge">4</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+          Métriques
+        </a>
+        <a class="nav-item" href="#">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          Logs
+        </a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Configuration">
+        <span class="nav-label">Configuration</span>
+        <a class="nav-item" href="#">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+          Paramètres
+        </a>
+        <a class="nav-item" href="#">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l8 4v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4Z"/></svg>
+          Accès & rôles
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <p class="status-live"><span class="pulse" aria-hidden="true"></span> Tous les systèmes opérationnels</p>
+      </div>
+    </aside>
+
+    <div class="shell">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" type="button" aria-label="Ouvrir le menu">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="crumbs" aria-label="Fil d'Ariane">
+          <span>Plateforme</span>
+          <span aria-hidden="true">/</span>
+          <strong>Production</strong>
+        </div>
+        <div class="top-actions">
+          <button class="search-btn" type="button" id="cmdk-open" aria-haspopup="dialog">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <span>Rechercher</span>
+            <kbd>⌘K</kbd>
+          </button>
+          <button class="icon-btn" type="button" id="theme-toggle" aria-label="Passer en thème clair" title="Changer de thème">
+            <svg class="icon-moon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z"/></svg>
+            <svg class="icon-sun" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+          </button>
+          <span class="avatar" aria-label="Compte de Camille Robert">CR</span>
+        </div>
+      </header>
+
+      <main class="content" id="main">
+        <div class="page-head">
+          <div>
+            <h1>Vue d'ensemble</h1>
+            <p>Production · données des dernières 24 heures</p>
+          </div>
+          <button class="range" type="button">
+            <span>24 dernières heures</span>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <section class="kpis" aria-label="Indicateurs clés">
+          <article class="card kpi">
+            <div class="kpi-top"><span class="kpi-label">Requêtes / min</span><span class="trend up">+8,2 %</span></div>
+            <p class="kpi-value">12 840</p>
+            <p class="kpi-foot">pic à 14 210 à 18:40</p>
+            <svg class="spark" aria-hidden="true" width="100%" height="28" viewBox="0 0 120 28" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0,22 12,18 24,20 36,12 48,15 60,9 72,11 84,6 96,9 108,4 120,7"/></svg>
+          </article>
+          <article class="card kpi">
+            <div class="kpi-top"><span class="kpi-label">Latence p95</span><span class="trend up">−12 ms</span></div>
+            <p class="kpi-value">184 <span style="font-size: 12px; color: var(--ink-3);">ms</span></p>
+            <p class="kpi-foot">objectif &lt; 250 ms</p>
+            <svg class="spark" aria-hidden="true" width="100%" height="28" viewBox="0 0 120 28" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0,10 12,12 24,9 36,14 48,11 60,16 72,13 84,18 96,15 108,17 120,14"/></svg>
+          </article>
+          <article class="card kpi">
+            <div class="kpi-top"><span class="kpi-label">Taux d'erreur</span><span class="trend down">+0,04 %</span></div>
+            <p class="kpi-value">0,12 <span style="font-size: 12px; color: var(--ink-3);">%</span></p>
+            <p class="kpi-foot">18 erreurs sur 1,2 M requêtes</p>
+            <svg class="spark" aria-hidden="true" width="100%" height="28" viewBox="0 0 120 28" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0,24 12,24 24,23 36,24 48,22 60,23 72,21 84,22 96,20 108,22 120,21"/></svg>
+          </article>
+          <article class="card kpi">
+            <div class="kpi-top"><span class="kpi-label">Disponibilité</span><span class="trend up">99,98 %</span></div>
+            <p class="kpi-value">99,98 <span style="font-size: 12px; color: var(--ink-3);">%</span></p>
+            <p class="kpi-foot">30 jours · 2 incidents mineurs</p>
+            <svg class="spark" aria-hidden="true" width="100%" height="28" viewBox="0 0 120 28" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0,6 12,6 24,5 36,6 48,6 60,5 72,6 84,6 96,5 108,6 120,6"/></svg>
+          </article>
+        </section>
+
+        <div class="grid-2">
+          <section class="card" aria-labelledby="traffic-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="traffic-title">Trafic de la plateforme</h2>
+                <p class="card-sub">Requêtes par minute · production</p>
+              </div>
+              <span class="pill ok">Live</span>
+            </div>
+            <div class="chart">
+              <div class="legend">
+                <span><i class="swatch" aria-hidden="true"></i> Requêtes</span>
+                <span><i class="swatch alt" aria-hidden="true"></i> Erreurs ×100</span>
+              </div>
+              <svg viewBox="0 0 720 220" role="img" aria-labelledby="chart-title">
+                <title id="chart-title">Trafic stable entre 10 000 et 14 000 requêtes par minute sur 24 heures, avec un pic à 18 h 40.</title>
+                <g stroke="currentColor" stroke-opacity="0.08" stroke-width="1">
+                  <path d="M0 30H720M0 80H720M0 130H720M0 180H720"/>
+                </g>
+                <g fill="currentColor" fill-opacity="0.55" font-family="Geist Mono, monospace" font-size="9">
+                  <text x="0" y="24">14k</text>
+                  <text x="0" y="74">12k</text>
+                  <text x="0" y="124">10k</text>
+                  <text x="0" y="174">8k</text>
+                </g>
+                <path d="M0 168 L40 158 L80 162 L120 142 L160 148 L200 128 L240 136 L280 116 L320 122 L360 104 L400 112 L440 92 L480 100 L520 78 L560 88 L600 72 L640 82 L680 66 L720 74 L720 220 L0 220 Z" fill="var(--accent)" fill-opacity="0.08" stroke="none"/>
+                <polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="0,168 40,158 80,162 120,142 160,148 200,128 240,136 280,116 320,122 360,104 400,112 440,92 480,100 520,78 560,88 600,72 640,82 680,66 720,74"/>
+                <polyline fill="none" stroke="var(--ink-3)" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="3 4" points="0,196 40,198 80,194 120,198 160,196 200,192 240,196 280,190 320,194 360,192 400,188 440,192 480,188 520,186 560,190 600,186 640,188 680,184 720,186"/>
+                <g fill="currentColor" font-family="Geist Mono, monospace" font-size="9" fill-opacity="0.55">
+                  <text x="0" y="214">00:00</text>
+                  <text x="230" y="214">06:00</text>
+                  <text x="460" y="214">12:00</text>
+                  <text x="690" y="214" text-anchor="end">18:00</text>
+                </g>
+              </svg>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="incidents-title">
+            <div class="card-head">
+              <h2 class="card-title" id="incidents-title">Incidents</h2>
+              <span class="card-sub">3 actifs</span>
+            </div>
+            <div class="incidents">
+              <article class="incident">
+                <span class="incident-dot" aria-hidden="true"></span>
+                <div>
+                  <p class="incident-title">Latence élevée — api-eu-1</p>
+                  <p class="incident-meta">p95 &gt; 400 ms · en cours d'investigation</p>
+                </div>
+                <span class="incident-time">12 min</span>
+              </article>
+              <article class="incident">
+                <span class="incident-dot" aria-hidden="true"></span>
+                <div>
+                  <p class="incident-title">File de retry saturée</p>
+                  <p class="incident-meta">workers · 1 240 messages en attente</p>
+                </div>
+                <span class="incident-time">48 min</span>
+              </article>
+              <article class="incident">
+                <span class="incident-dot" aria-hidden="true"></span>
+                <div>
+                  <p class="incident-title">Certificat expirant — cdn-eu</p>
+                  <p class="incident-meta">expire dans 6 jours · renouvellement planifié</p>
+                </div>
+                <span class="incident-time">2 h</span>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <section class="card table-card" id="deployments" aria-labelledby="deployments-title">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="deployments-title">Déploiements récents</h2>
+              <p class="card-sub">24 dernières heures · 4 environnements</p>
+            </div>
+            <button class="range" type="button">Filtrer</button>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Tableau des déploiements, défilement horizontal">
+            <table>
+              <caption class="sr-only">Déploiements récents avec service, environnement, statut, durée et auteur.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Service</th>
+                  <th scope="col">Environnement</th>
+                  <th scope="col">Statut</th>
+                  <th scope="col" class="num">Durée</th>
+                  <th scope="col">Déployé par</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="svc">api-gateway</td>
+                  <td class="env">production</td>
+                  <td><span class="pill ok">Succès</span></td>
+                  <td class="num">1 min 42 s</td>
+                  <td>Camille R.</td>
+                  <td><button class="row-action" type="button">Détails</button></td>
+                </tr>
+                <tr>
+                  <td class="svc">billing-worker</td>
+                  <td class="env">production</td>
+                  <td><span class="pill ok">Succès</span></td>
+                  <td class="num">2 min 08 s</td>
+                  <td>Yanis M.</td>
+                  <td><button class="row-action" type="button">Détails</button></td>
+                </tr>
+                <tr>
+                  <td class="svc">search-indexer</td>
+                  <td class="env">staging</td>
+                  <td><span class="pill warn">En cours</span></td>
+                  <td class="num">4 min 12 s</td>
+                  <td>Léa T.</td>
+                  <td><button class="row-action" type="button">Détails</button></td>
+                </tr>
+                <tr>
+                  <td class="svc">web-app</td>
+                  <td class="env">production</td>
+                  <td><span class="pill fail">Échec</span></td>
+                  <td class="num">0 min 38 s</td>
+                  <td>Camille R.</td>
+                  <td><button class="row-action" type="button">Détails</button></td>
+                </tr>
+                <tr>
+                  <td class="svc">notifications</td>
+                  <td class="env">production</td>
+                  <td><span class="pill ok">Succès</span></td>
+                  <td class="num">1 min 56 s</td>
+                  <td>Yanis M.</td>
+                  <td><button class="row-action" type="button">Détails</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" style="margin-top: 12px;">
+          <div class="empty">
+            <span class="empty-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            <p>Aucune alerte critique</p>
+            <span>Les seuils sont respectés sur les 7 derniers jours.</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="cmdk" id="cmdk" aria-labelledby="cmdk-title">
+    <h2 class="sr-only" id="cmdk-title">Palette de commandes</h2>
+    <div class="cmdk-box">
+      <input
+        class="cmdk-input"
+        id="cmdk-input"
+        type="text"
+        placeholder="Rechercher un service, une action…"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="cmdk-list"
+        aria-autocomplete="list"
+        aria-activedescendant=""
+        autocomplete="off"
+      />
+      <ul class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Résultats">
+        <li class="cmdk-option" role="option" id="opt-1" data-keywords="vue ensemble dashboard accueil">Vue d'ensemble <span>G D</span></li>
+        <li class="cmdk-option" role="option" id="opt-2" data-keywords="deploiements releases production">Déploiements <span>G P</span></li>
+        <li class="cmdk-option" role="option" id="opt-3" data-keywords="metriques latence trafic">Métriques <span>G M</span></li>
+        <li class="cmdk-option" role="option" id="opt-4" data-keywords="logs erreurs traces">Logs <span>G L</span></li>
+        <li class="cmdk-option" role="option" id="opt-5" data-keywords="parametres settings configuration">Paramètres <span>G S</span></li>
+        <li class="cmdk-option" role="option" id="opt-6" data-keywords="nouveau deploiement deploy">Nouveau déploiement <span>⌘D</span></li>
+      </ul>
+      <p class="cmdk-empty" id="cmdk-empty" hidden>Aucun résultat. Essayez « deploy » ou « logs ».</p>
+      <div class="cmdk-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> naviguer</span>
+        <span><kbd>↵</kbd> ouvrir</span>
+        <span><kbd>esc</kbd> fermer</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeToggle = document.getElementById("theme-toggle");
+      function themeLabel() {
+        var dark = root.dataset.theme === "dark";
+        themeToggle.setAttribute("aria-label", dark ? "Passer en thème clair" : "Passer en thème sombre");
+        themeToggle.setAttribute("aria-pressed", String(dark));
+      }
+      themeToggle.addEventListener("click", function () {
+        var next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        root.style.colorScheme = next;
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        themeLabel();
+      });
+      themeLabel();
+
+      var dialog = document.getElementById("cmdk");
+      var input = document.getElementById("cmdk-input");
+      var list = document.getElementById("cmdk-list");
+      var empty = document.getElementById("cmdk-empty");
+      var options = Array.from(list.querySelectorAll("[role=option]"));
+      var active = 0;
+
+      function visibleOptions() {
+        return options.filter(function (o) { return !o.hidden; });
+      }
+      function setActive(index) {
+        var visible = visibleOptions();
+        if (!visible.length) {
+          input.setAttribute("aria-activedescendant", "");
+          return;
+        }
+        active = Math.max(0, Math.min(index, visible.length - 1));
+        visible.forEach(function (o, i) {
+          o.setAttribute("aria-selected", String(i === active));
+        });
+        input.setAttribute("aria-activedescendant", visible[active].id);
+        visible[active].scrollIntoView({ block: "nearest" });
+      }
+      function filter() {
+        var q = input.value.trim().toLowerCase();
+        options.forEach(function (o) {
+          var text = (o.textContent + " " + (o.dataset.keywords || "")).toLowerCase();
+          o.hidden = q.length > 0 && text.indexOf(q) === -1;
+          o.setAttribute("aria-selected", "false");
+        });
+        var visible = visibleOptions();
+        empty.hidden = visible.length > 0;
+        active = 0;
+        setActive(0);
+      }
+      function open() {
+        if (!dialog.open) dialog.showModal();
+        input.value = "";
+        filter();
+        input.focus();
+      }
+      function close() {
+        if (dialog.open) dialog.close();
+      }
+
+      document.getElementById("cmdk-open").addEventListener("click", open);
+      document.addEventListener("keydown", function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          open();
+        }
+      });
+      input.addEventListener("input", filter);
+      input.addEventListener("keydown", function (e) {
+        var visible = visibleOptions();
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setActive(active + 1);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          setActive(active - 1);
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          var chosen = visible[active];
+          if (chosen) {
+            close();
+            // Démo : les entrées ne naviguent pas réellement.
+            console.log("commande:", chosen.textContent.trim());
+          }
+        } else if (e.key === "Escape") {
+          close();
+        }
+      });
+      list.addEventListener("click", function (e) {
+        var option = e.target.closest("[role=option]");
+        if (option) close();
+      });
+      dialog.addEventListener("click", function (e) {
+        if (e.target === dialog) close();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -52,3 +52,35 @@ Si tu intègres un Canvas WebGL / Three.js / Shader GLSL :
 2. **Pause hors écran** : Utilise un `IntersectionObserver` pour stopper `requestAnimationFrame` dès que le canvas sort du viewport.
 3. **Non-bloquant** : Charge la scène 3D en `dynamic import` / lazy chunk avec un fond CSS dégradé ou SVG déjà visible immédiatement (`t = 0ms`) pour ne pas dégrader le LCP.
 4. **Accessibilité** : Si `prefers-reduced-motion: reduce` est actif, rends une frame statique élégante et coupe l'animation continue.
+
+Pour la scène complète, les shaders GLSL, le pipeline d'assets et les budgets GPU, voir `animation-3d-shaders.md`. Pour les patterns React (ShaderCanvas, pause, fallback), voir `assets/animation-patterns.tsx`.
+
+---
+
+## 5. Sourcing, Licences & Placeholders
+
+- **Sources** : Unsplash, Pexels, assets client. Vérifie la licence et **self-host** l'image ; ne hotlink jamais une URL externe en production.
+- **Crédit** : garde la trace du photographe/studio, même quand la licence ne l'exige pas.
+- **Alt** : décris ce que l'image apporte, pas « photo de bureau ». Décoratif → `alt=""`.
+- **Placeholder** : couleur dominante, LQIP ou blurhash. Réserve toujours le ratio pour éviter le CLS.
+- **Art direction** : `<picture>` + `media` pour recadrer entre mobile et desktop.
+- **Screenshots produit** : code une micro-UI réelle plutôt qu'une capture floue.
+- **Logos clients** : monochromes, avec autorisation. Pas de faux logo.
+- **Vidéo** : poster obligatoire, `muted` + `playsinline` en autoplay, bouton pause, sous-titres si parole.
+- **Poids** : hero < 200 Ko, images de contenu < 120 Ko, AVIF/WebP.
+
+```html
+<picture>
+  <source media="(min-width: 768px)" srcset="/hero-wide.avif" />
+  <img src="/hero-square.avif" alt="…" width="1200" height="900" loading="eager" />
+</picture>
+```
+
+---
+
+## 6. Grain, Textures & Détails
+
+- Grain SVG (`feTurbulence`) à `opacity: 0.02–0.035`, `pointer-events: none`, jamais au-dessus d'un texte interactif.
+- `mix-blend-mode` avec parcimonie : vérifie le contraste réel, pas seulement la capture.
+- Les dégradés de surface restent subtils : un fond qui « respire » ne doit pas créer de banding.
+- Les ombres doivent être cohérentes avec une source de lumière : une seule direction par page.

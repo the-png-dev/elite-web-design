@@ -1,0 +1,18 @@
+{
+  "name": "elite-web-design",
+  "version": "4.2.0",
+  "private": true,
+  "description": "Agent skill for elite web design and frontend engineering: OKLCH tokens, Tailwind v4, WCAG AA, performance and automated auditing.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-contrast.mjs && node scripts/validate-skill.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "check:skill": "node scripts/validate-skill.mjs",
+    "audit": "node scripts/audit-ui.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.65.2"
+  }
+}

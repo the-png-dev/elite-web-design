@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal — Scène 3D Three.js</title>
+  <meta name="description" content="Scène Three.js : tore noué, shader fresnel, particules GPU, bloom, contrôles clavier, pause et fallback WebGL." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08090c;
+      --surface: #111318;
+      --surface-2: #191c23;
+      --line: oklch(1 0 0 / 0.10);
+      --line-strong: oklch(1 0 0 / 0.20);
+      --ink: #f2efe6;
+      --ink-2: #c4beb2;
+      --ink-3: #9b958a;
+      --accent: #d99a5a;
+      --accent-ink: #1a1208;
+      --display: "Geist", "SF Pro Display", ui-sans-serif, system-ui, sans-serif;
+      --body: "Geist", ui-sans-serif, system-ui, sans-serif;
+      --mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--body); font-size: 16px; line-height: 1.6;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--ink); color: var(--bg); padding: 12px 16px; }
+    .skip:focus { left: 12px; top: 12px; }
+    .mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+
+    .scene { position: fixed; inset: 0; background: var(--bg); }
+    #scene-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+      touch-action: none; cursor: grab;
+    }
+    #scene-canvas:active { cursor: grabbing; }
+    #scene-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    .fallback {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      background:
+        radial-gradient(circle at 50% 42%, oklch(0.805 0.145 45 / 0.16), transparent 45%),
+        var(--bg);
+    }
+    .fallback[hidden] { display: none; }
+    .fallback svg { width: min(62vw, 440px); height: auto; opacity: 0.9; }
+    .fallback p { position: absolute; bottom: 14vh; margin: 0; color: var(--ink-2); font-size: 13px; }
+
+    /* Header */
+    .head {
+      position: absolute; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 20px;
+      padding: 0 24px; min-height: 64px;
+      background: linear-gradient(to bottom, color-mix(in oklch, var(--bg) 82%, transparent), transparent);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; }
+    .brand-mark {
+      display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px;
+      background: var(--accent); color: var(--accent-ink); font-family: var(--mono); font-size: 11px; font-weight: 600;
+    }
+    .brand-name { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .nav { display: flex; align-items: center; gap: 18px; margin-left: auto; }
+    .nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; text-decoration: none; color: var(--ink-2); font-size: 12px; }
+    .nav a:hover { color: var(--ink); }
+    .hud { display: flex; align-items: center; gap: 8px; }
+    .fps { display: inline-flex; align-items: baseline; gap: 4px; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+    .fps strong { color: var(--accent); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong);
+      background: color-mix(in oklch, var(--surface) 70%, transparent); color: var(--ink);
+      font: inherit; font-size: 12px; cursor: pointer; backdrop-filter: blur(12px);
+      transition: background 180ms var(--ease), border-color 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .btn:hover { background: var(--surface-2); border-color: var(--accent); transform: translateY(-1px); }
+    .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+    /* Overlay */
+    .overlay {
+      position: absolute; inset: 0; z-index: 10; pointer-events: none;
+      display: grid; grid-template-rows: 1fr auto; padding: 96px 24px 56px;
+    }
+    .overlay::before {
+      content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background: linear-gradient(90deg, color-mix(in oklch, var(--bg) 88%, transparent) 0%, transparent 58%);
+    }
+    .hero-copy { position: relative; z-index: 1; align-self: end; max-width: 620px; pointer-events: auto; }
+    .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 16px; }
+    .dot { width: 5px; height: 5px; border-radius: 999px; background: var(--accent); }
+    h1 {
+      margin: 0; font-family: var(--display); font-weight: 300;
+      font-size: clamp(2.6rem, 7vw, 6rem); line-height: 0.93; letter-spacing: -0.045em; text-wrap: balance;
+    }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lede { max-width: 46ch; margin: 20px 0 0; color: var(--ink-2); font-size: clamp(14px, 1.1vw, 17px); }
+    .hints { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; color: var(--ink-3); font-size: 11px; }
+    .hints kbd {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 22px;
+      padding: 2px 5px; margin-right: 4px; border: 1px solid var(--line-strong); border-radius: 5px;
+      background: var(--surface); color: var(--ink-2); font-family: var(--mono); font-size: 10px;
+    }
+
+    .spec {
+      position: absolute; right: 24px; bottom: 56px; z-index: 20; pointer-events: auto;
+      width: min(280px, calc(100% - 48px)); border: 1px solid var(--line); border-radius: 14px;
+      background: color-mix(in oklch, var(--surface) 78%, transparent);
+      backdrop-filter: blur(16px); padding: 14px 16px;
+    }
+    .spec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .spec-head strong { font-size: 12px; font-weight: 500; }
+    .status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+    .status::before { content: ""; width: 5px; height: 5px; border-radius: 999px; background: var(--accent); }
+    .spec-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--line); }
+    .spec-row span { color: var(--ink-3); font-size: 11px; }
+    .spec-row b { font-family: var(--mono); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+    .foot {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; pointer-events: none;
+      padding: 0 24px 24px; display: flex; justify-content: space-between; gap: 16px;
+      color: var(--ink-3); font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .foot a { display: inline-flex; align-items: center; min-height: 32px; pointer-events: auto; color: var(--ink-2); text-decoration: none; }
+    .foot a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      .nav a:not(.nav-cta) { display: none; }
+      .spec { position: static; width: auto; margin: 22px 0 0; }
+      .overlay { padding: 88px 16px 16px; }
+      .foot { display: none; }
+      .hud .fps { display: none; }
+    }
+    @media (max-width: 560px) {
+      .head { padding: 0 16px; }
+      h1 { font-size: clamp(2.2rem, 11vw, 3.4rem); }
+      .spec { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+
+  <div class="scene" id="scene">
+    <canvas
+      id="scene-canvas"
+      role="img"
+      tabindex="0"
+      aria-label="Scène 3D interactive : tore noué ambré entouré de particules, éclairé par un shader fresnel."
+      aria-describedby="scene-help"
+    ></canvas>
+
+    <div class="fallback" id="fallback" hidden>
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f2e6d0" stop-opacity="0.2" />
+            <stop offset="0.5" stop-color="#d99a5a" />
+            <stop offset="1" stop-color="#8a5a2b" stop-opacity="0.2" />
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#ring)" stroke-width="18" stroke-linecap="round">
+          <ellipse cx="200" cy="200" rx="120" ry="70" transform="rotate(-24 200 200)" />
+          <ellipse cx="200" cy="200" rx="120" ry="70" transform="rotate(36 200 200)" />
+          <ellipse cx="200" cy="200" rx="120" ry="70" transform="rotate(96 200 200)" />
+        </g>
+        <circle cx="200" cy="200" r="148" fill="none" stroke="#ffffff" stroke-opacity="0.06" />
+      </svg>
+      <p>WebGL indisponible — version statique de la scène.</p>
+    </div>
+
+    <header class="head">
+      <a class="brand" href="motion-lab.html">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">Signal</span>
+      </a>
+      <nav class="nav" aria-label="Navigation">
+        <a href="motion-lab.html">Motion Lab</a>
+        <a href="landing.html">Landing</a>
+        <a href="app-shell.html">App</a>
+        <div class="hud">
+          <span class="fps" aria-hidden="true"><strong id="fps">—</strong> fps</span>
+          <button class="btn" type="button" id="pause">Pause</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="overlay" id="main">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="mono">Three.js · WebGL2 · Bloom</span>
+          <span class="mono" aria-live="polite" id="status">Initialisation</span>
+        </div>
+        <h1>Une scène,<br />pas un <em>décor.</em></h1>
+        <p class="lede" id="scene-help">Un tore noué, un shader fresnel, huit cents particules. La caméra t’appartient : tourne, zoome, mets en pause. Le mouvement reste au service de la matière.</p>
+        <div class="hints">
+          <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> tourner</span>
+          <span><kbd>+</kbd><kbd>−</kbd> zoomer</span>
+          <span><kbd>R</kbd> réinitialiser</span>
+          <span><kbd>Espace</kbd> pause</span>
+        </div>
+      </div>
+
+      <aside class="spec" aria-label="Performances de la scène">
+        <div class="spec-head">
+          <strong>Scène</strong>
+          <span class="status" id="spec-status">Live</span>
+        </div>
+        <div class="spec-row"><span>Draw calls</span><b id="calls">—</b></div>
+        <div class="spec-row"><span>Triangles</span><b id="tris">—</b></div>
+        <div class="spec-row"><span>DPR</span><b id="dpr">—</b></div>
+        <div class="spec-row"><span>Renderer</span><b id="renderer">Three.js</b></div>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span>Signal — étude 3D</span>
+      <a href="motion-lab.html">Retour au Motion Lab ↗</a>
+    </footer>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    const canvas = document.getElementById("scene-canvas");
+    const fallback = document.getElementById("fallback");
+    const statusEl = document.getElementById("status");
+    const specStatus = document.getElementById("spec-status");
+    const fpsEl = document.getElementById("fps");
+    const pauseBtn = document.getElementById("pause");
+    const callsEl = document.getElementById("calls");
+    const trisEl = document.getElementById("tris");
+    const dprEl = document.getElementById("dpr");
+    const rendererEl = document.getElementById("renderer");
+
+    const reduceQuery = matchMedia("(prefers-reduced-motion: reduce)");
+    let reduced = reduceQuery.matches;
+    let paused = false;
+    let visible = true;
+    let raf = 0;
+    let elapsed = 0;
+    let last = performance.now();
+    let frames = 0;
+    let fpsLast = performance.now();
+
+    function setStatus(label) {
+      statusEl.textContent = label;
+      specStatus.textContent = label;
+    }
+
+    function showFallback(reason) {
+      fallback.hidden = false;
+      canvas.style.display = "none";
+      setStatus("Fallback");
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      if (reason) console.warn(reason);
+    }
+
+    let THREE;
+    try {
+      THREE = await import("three");
+    } catch (error) {
+      showFallback("Three.js n'a pas pu être chargé.");
+      throw error;
+    }
+
+    let OrbitControls, EffectComposer, RenderPass, UnrealBloomPass;
+    try {
+      ({ OrbitControls } = await import("three/addons/controls/OrbitControls.js"));
+      ({ EffectComposer } = await import("three/addons/postprocessing/EffectComposer.js"));
+      ({ RenderPass } = await import("three/addons/postprocessing/RenderPass.js"));
+      ({ UnrealBloomPass } = await import("three/addons/postprocessing/UnrealBloomPass.js"));
+    } catch (error) {
+      showFallback("Les modules Three.js n'ont pas pu être chargés.");
+      throw error;
+    }
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+      });
+    } catch (error) {
+      showFallback("WebGL indisponible.");
+      throw error;
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.info.autoReset = false;
+    rendererEl.textContent = `r${THREE.REVISION}`;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x08090c);
+    scene.fog = new THREE.FogExp2(0x08090c, 0.055);
+
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 40);
+    camera.position.set(0, 0.15, 6.4);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 9;
+    controls.autoRotate = false;
+    controls.target.set(0, 0, 0);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uColorA: { value: new THREE.Color(0x171a21) },
+      uColorB: { value: new THREE.Color(0xd99a5a) },
+      uColorC: { value: new THREE.Color(0xf2e6d0) },
+    };
+
+    const material = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader: `
+        uniform float uTime;
+        varying vec3 vNormal;
+        varying vec3 vView;
+        varying vec2 vUv;
+
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          p += normal * sin(p.y * 5.0 + uTime * 1.1) * 0.035;
+
+          vec4 world = modelMatrix * vec4(p, 1.0);
+          vNormal = normalize(mat3(modelMatrix) * normal);
+          vView = normalize(cameraPosition - world.xyz);
+          gl_Position = projectionMatrix * viewMatrix * world;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        varying vec3 vNormal;
+        varying vec3 vView;
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform vec3 uColorA;
+        uniform vec3 uColorB;
+        uniform vec3 uColorC;
+
+        void main() {
+          float fresnel = pow(1.0 - clamp(dot(normalize(vNormal), normalize(vView)), 0.0, 1.0), 2.1);
+          float bands = 0.5 + 0.5 * sin(vUv.x * 42.0 + uTime * 0.7);
+          vec3 color = mix(uColorA, uColorB, fresnel * 0.52 + bands * 0.12);
+          color = mix(color, uColorC, pow(fresnel, 4.0) * 0.32);
+          gl_FragColor = vec4(color + fresnel * 0.04, 1.0);
+        }
+      `,
+    });
+
+    const knot = new THREE.Mesh(
+      new THREE.TorusKnotGeometry(1, 0.31, 220, 40, 2, 3),
+      material
+    );
+    group.add(knot);
+
+    const wire = new THREE.LineSegments(
+      new THREE.WireframeGeometry(new THREE.TorusKnotGeometry(1, 0.31, 80, 12, 2, 3)),
+      new THREE.LineBasicMaterial({
+        color: 0xd99a5a,
+        transparent: true,
+        opacity: 0.06,
+        depthWrite: false,
+      })
+    );
+    group.add(wire);
+
+    // Particules : un seul draw call.
+    const count = 800;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const radius = 2.35 + Math.random() * 2.1;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.72;
+      positions[i * 3 + 2] = radius * Math.cos(phi);
+    }
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const particles = new THREE.Points(
+      particleGeometry,
+      new THREE.PointsMaterial({
+        color: 0xd99a5a,
+        size: 0.014,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true,
+      })
+    );
+    scene.add(particles);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.62, 0.45, 0.2);
+    composer.addPass(bloom);
+
+    function resize() {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(width, height, false);
+      composer.setSize(width, height);
+      bloom.setSize(width, height);
+
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      dprEl.textContent = dpr.toFixed(1);
+      if (!raf) renderFrame();
+    }
+
+    function renderFrame() {
+      renderer.info.reset();
+      composer.render();
+      callsEl.textContent = String(renderer.info.render.calls);
+      trisEl.textContent = renderer.info.render.triangles.toLocaleString("fr-FR");
+    }
+
+    function resetView() {
+      camera.position.set(0, 0.15, 6.4);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      group.rotation.set(0, 0.35, 0);
+      particles.rotation.set(0, 0, 0);
+      if (!raf) renderFrame();
+    }
+
+    function pauseLabel() {
+      pauseBtn.setAttribute("aria-pressed", String(paused));
+      pauseBtn.textContent = paused ? "Reprendre" : "Pause";
+    }
+
+    function sync() {
+      const shouldRun = visible && !document.hidden && !paused && !reduced;
+      if (shouldRun && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(loop);
+      }
+      if (!shouldRun && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        renderFrame();
+      }
+      setStatus(reduced ? "Reduced motion" : paused ? "Paused" : "Live");
+      fpsEl.textContent = shouldRun ? fpsEl.textContent : "—";
+      specStatus.textContent = reduced ? "Reduced" : paused ? "Paused" : "Live";
+    }
+
+    function loop(now) {
+      raf = 0;
+      const delta = Math.min((now - last) / 1000, 0.05);
+      elapsed += delta;
+      last = now;
+
+      if (!paused && !reduced) {
+        group.rotation.y += delta * 0.22;
+        group.rotation.x = Math.sin(elapsed * 0.32) * 0.12;
+        particles.rotation.y -= delta * 0.035;
+        particles.rotation.x = Math.sin(elapsed * 0.18) * 0.04;
+      }
+
+      uniforms.uTime.value = elapsed;
+      controls.update();
+      renderFrame();
+
+      frames++;
+      if (now - fpsLast > 500) {
+        fpsEl.textContent = String(Math.round((frames * 1000) / (now - fpsLast)));
+        frames = 0;
+        fpsLast = now;
+      }
+
+      if (visible && !document.hidden && !paused && !reduced) {
+        raf = requestAnimationFrame(loop);
+      }
+    }
+
+    pauseBtn.addEventListener("click", () => {
+      paused = !paused;
+      pauseLabel();
+      sync();
+      if (!raf) renderFrame();
+    });
+
+    canvas.addEventListener("keydown", (event) => {
+      const step = event.shiftKey ? 0.22 : 0.1;
+      let handled = true;
+      switch (event.key) {
+        case "ArrowLeft": group.rotation.y -= step; break;
+        case "ArrowRight": group.rotation.y += step; break;
+        case "ArrowUp": group.rotation.x -= step; break;
+        case "ArrowDown": group.rotation.x += step; break;
+        case "+":
+        case "=":
+          camera.position.multiplyScalar(0.94);
+          controls.update();
+          break;
+        case "-":
+          camera.position.multiplyScalar(1.06);
+          controls.update();
+          break;
+        case "r":
+        case "R":
+          resetView();
+          break;
+        case " ":
+        case "Spacebar":
+          paused = !paused;
+          pauseLabel();
+          sync();
+          break;
+        default:
+          handled = false;
+      }
+      if (handled) {
+        event.preventDefault();
+        if (!raf) renderFrame();
+      }
+    });
+
+    controls.addEventListener("change", () => {
+      // En pause/reduced, on rend à la demande ; en animation, la boucle s'en charge.
+      if (!raf && (paused || reduced)) renderFrame();
+    });
+
+    canvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      showFallback("Contexte WebGL perdu.");
+    });
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    io.observe(canvas);
+
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("resize", resize);
+    reduceQuery.addEventListener?.("change", (event) => {
+      reduced = event.matches;
+      sync();
+      if (!raf) renderFrame();
+    });
+
+    resize();
+    pauseLabel();
+    resetView();
+    sync();
+  </script>
+</body>
+</html>
