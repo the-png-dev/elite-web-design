@@ -1,9 +1,10 @@
 # Golden paths
 
-Deux pages complètes, sans build, qui montrent le niveau attendu :
+Six pages complètes, sans build, qui montrent le niveau attendu :
 
 - `landing.html` — landing éditoriale (papier chaud, serif, index de projets, footer wordmark).
 - `app-shell.html` — dashboard Precision Technical Dark (sidebar, KPI, table, Cmd+K).
+- `poster-page.html` — événement / affiche (board split-flap, billets, passeport, pile, FAQ, newsletter, 390/1440).
 - `motion-lab.html` — laboratoire de mouvement (shader WebGL, Canvas 2D, CSS 3D, scroll narratif, SVG, pause, reduced-motion).
 - `three-scene.html` — scène Three.js (tore noué, shader fresnel, particules, bloom, OrbitControls, clavier, pause, fallback WebGL).
 - `gsap-lab.html` — laboratoire GSAP (SplitText, ScrollTrigger pin, Flip, Draggable + Inertia, DrawSVG, MotionPath, ScrambleText).
@@ -21,9 +22,10 @@ Les exemples doivent s'ouvrir dans un navigateur, hors ligne, sans `npm install`
 - Cmd+K natif (`<dialog>`), navigation clavier.
 - Shader WebGL brut, Canvas 2D, CSS 3D, scène Three.js, bloom, particules.
 - GSAP : SplitText, ScrollTrigger pin, Flip, Draggable + Inertia, DrawSVG, MotionPath.
+- Pop Poster : encres plates, découpes, board split-flap, billets, passeport, pile de cartes, AA par champ.
 - Pause, contrôles clavier, fallback WebGL, budgets DPR/draw calls.
 - Copy réelle, états vides, preuves concrètes.
-- Responsive 375 / 768 / 1440.
+- Responsive 390 / 768 / 1440.
 
 ## Limites assumées
 

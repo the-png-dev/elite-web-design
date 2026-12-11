@@ -8,8 +8,9 @@ An agent skill that turns web generation into the work of a **Principal Design E
 
 - **Zero tolerance for AI slop**: no neon purple/cyan gradients on pure black, no `Inter` for display type, no three identical cards under a centered hero, no fake marketing copy, no decorative emojis in product UI.
 - **Calibrated workflow**: S/M/L scope, existing-codebase audit, art direction, tokens, structure, craft, quality gate.
-- **Constrained system**: 2–3 typefaces, WCAG AA-calibrated OKLCH dual-theme palette, one signature interaction.
-- **Animation specialization**: motion direction and choreography, 2D (CSS/WAAPI, scroll, text, SVG, Canvas, GSAP/Lenis, transitions), 3D (Three/R3F), GLSL shaders, postprocessing, GPU budgets.
+- **Constrained system**: 2–3 typefaces by default (3–5 roles for a poster archetype), WCAG AA-calibrated OKLCH dual-theme palette or flat poster inks, one signature interaction — or a system of 3–5 recurring devices.
+- **Events & campaigns**: full anatomy (hero, board, tickets, line-up, programme, FAQ, last call), diegetic concept, Event JSON-LD, sold-out states.
+- **Animation specialization**: motion direction and choreography, 2D (CSS/WAAPI, scroll, text, SVG, physical objects, Canvas, GSAP/Lenis, transitions), 3D (Three/R3F), GLSL shaders, postprocessing, GPU budgets.
 - **Official GSAP integration**: the 8 GreenSock skills (core, timeline, ScrollTrigger, plugins, utils, React, performance, frameworks) vendored under MIT, plus React patterns and a full demo.
 - **Verifiable craft**: exact concentric radii, Expo/Quint Out curves, `min-h-dvh`, `tabular-nums`, zero CLS, all states.
 - **Tooling**: contrast check, Playwright + axe-core audit, reduced motion, focus, themes, 375/768/1440, canvas/3D, motion budget.
@@ -18,14 +19,17 @@ An agent skill that turns web generation into the work of a **Principal Design E
 
 ```
 SKILL.md                      # Rules, workflow, index (French)
-references/                   # 15 focused reference files + gsap/ (8 vendored GSAP docs)
+references/                   # 17 focused reference files + gsap/ (8 vendored GSAP docs)
 assets/design-tokens.css      # Tailwind v4 tokens, AA, light + dark
+assets/poster-tokens.css      # Flat inks, die-cuts, per-field AA
+assets/poster-patterns.js     # Split-flap, card pile, countdown (vanilla)
 assets/craft-patterns.tsx     # React UI reference components
 assets/animation-patterns.tsx # Magnetic, tilt, parallax, shader canvas
 assets/gsap-patterns.tsx      # SplitText, pin, Flip, drag, DrawSVG
 assets/shaders/               # GLSL: flow, grain, fresnel, displacement
 examples/landing.html         # Complete editorial landing
 examples/app-shell.html       # Complete dashboard + Cmd+K
+examples/poster-page.html     # Complete event/poster page
 examples/motion-lab.html      # 2D/3D/shaders motion lab
 examples/three-scene.html     # Three.js scene: shader, particles, bloom, pause
 examples/gsap-lab.html        # GSAP: SplitText, pin, Flip, drag, SVG
@@ -77,7 +81,15 @@ node scripts/audit-ui.mjs http://localhost:3000 /tmp/ui-audit --routes=/,/pricin
 
 ## Golden paths
 
-Open `examples/landing.html`, `examples/app-shell.html`, `examples/motion-lab.html`, `examples/three-scene.html`, and `examples/gsap-lab.html` directly in a browser. No build step (Three.js and GSAP load from CDNs).
+Open `examples/landing.html`, `examples/app-shell.html`, `examples/poster-page.html`, `examples/motion-lab.html`, `examples/three-scene.html`, and `examples/gsap-lab.html` directly in a browser. No build step (Three.js and GSAP load from CDNs).
+
+## Event & poster pages
+
+- Concept: `references/process-and-brief.md` — concept sentence, lexicon, object → function map, 3–5 signature devices, literal prices/dates/venue.
+- Anatomy: `references/event-and-campaign-pages.md` — hero + board, tickets, line-up, programme, gallery, FAQ, last call, campaign lifecycle, Event JSON-LD.
+- Direction: `references/typography-and-color.md` + `assets/poster-tokens.css` — flat inks, type roles, per-field AA, single theme.
+- Objects: `references/animation-2d.md` + `assets/poster-patterns.js` — split-flap, card pile, ticket, passport.
+- Stack: `references/stack-astro-vanilla.md` — Astro + islands + vanilla/WAAPI, CSS↔JS contract.
 
 ## License
 

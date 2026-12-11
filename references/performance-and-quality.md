@@ -46,11 +46,12 @@ Mesure sur mobile réel ou Lighthouse mobile, pas sur ton MacBook en Wi-Fi.
 
 ## 3. Fontes
 
-- **2 familles suffisent** : Display + Body. Ajoute une mono seulement si elle est réellement utilisée.
+- **2 familles suffisent** pour un produit : Display + Body. Un Pop Poster peut en charger 3 à 5 **par rôles** (marque, display, corps, données, manuscrite) — avec un budget strict : ≤ 6 fichiers réellement utilisés, ≤ 2 preloads.
 - Préfère une **variable font** : un fichier, plusieurs poids.
 - Subset latin (ou latin-ext), self-host, `font-display: swap`.
-- Preload uniquement la fonte du hero (1 fichier), pas les trois.
+- Preload uniquement les fontes du hero (1–2 fichiers max), pas les cinq.
 - Évite le CLS de fonte avec `size-adjust`, `ascent-override`, `descent-override` sur la fallback locale.
+- Une manuscrite ne se charge que si elle est visible ; un wordmark peut être un SVG, pas une fonte.
 
 ```css
 @font-face {
@@ -69,6 +70,14 @@ Mesure sur mobile réel ou Lighthouse mobile, pas sur ton MacBook en Wi-Fi.
   descent-override: 22%;
 }
 ```
+
+### Vidéo
+
+- Hero : 6–10 s en boucle, 720p portrait / 1080p paysage, **2–4 Mo maximum**, pas d'audio.
+- Échelle de codecs AV1 → HEVC → H.264 ; poster `fetchpriority="high"` pour le premier paint.
+- `preload="none"` + démarrage après le loader ou à l'entrée dans le viewport ; `play()` toujours avec `.catch()`.
+- Pause hors écran et sur `visibilitychange` ; reduced-motion = poster seul.
+- Une vidéo de fond ne doit jamais retarder le LCP : le poster est peint avant elle.
 
 ---
 
@@ -90,6 +99,7 @@ Mesure sur mobile réel ou Lighthouse mobile, pas sur ton MacBook en Wi-Fi.
 - `content-visibility: auto` sur les longues listes/sections hors écran, avec `contain-intrinsic-size` pour éviter les sauts.
 - Pas de `filter: blur()` plein écran, pas de `backdrop-filter` sur des surfaces qui scrollent en permanence.
 - `will-change` seulement pendant l'animation, retiré ensuite.
+- Textures : une seule dominante par page. Grain 0.025–0.04 en overlay `pointer-events: none`, pas de `feTurbulence` animé plein écran, pas de trame sur une zone qui scrolle.
 
 ---
 

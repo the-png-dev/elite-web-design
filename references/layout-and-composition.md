@@ -84,3 +84,55 @@ Ne bâcle jamais le footer : c'est la dernière impression laissée à l'utilisa
   .grid { grid-template-columns: repeat(12, 1fr); }
 }
 ```
+
+---
+
+## 7. Composition d'affiche & collage (Pop Poster)
+
+Une affiche ne se compose pas comme une landing : elle a un **point focal unique**, des aplats, et du désordre contrôlé. Trois compositions suffisent.
+
+### 7.1 Le lockup central
+
+- Marque/logo + tagline manuscrite + CTA, centrés, sur un aplat ou une photo.
+- Le lockup occupe 40–60 % de la largeur ; le reste est du vide, pas des cartes.
+- Les métadonnées (date, lieu, édition) sont aux coins, en petit, alignées sur une grille invisible.
+- Un seul élément peut être rotationné (±3–6°), jamais trois.
+
+### 7.2 Le collage
+
+- 3 à 6 objets qui se chevauchent : photo, billet, sticker, titre découpé.
+- Chaque objet a une rotation déterministe (`--rot-1…4`) et une ombre papier cohérente.
+- L'ordre de lecture reste vertical : le collage ne doit pas casser le `h1` → contenu → CTA.
+- `overflow-x: clip` sur la section, jamais `hidden` sur `body` (casse le sticky).
+- Sur mobile, réduis à 2 objets et supprime les rotations > 3°.
+
+### 7.3 Les champs de couleur
+
+- La page est une succession d'aplats pleine largeur, pas une pile de cartes blanches.
+- Un dégradé diégétique (ciel → sable) peut servir de fond de page si le contenu reste lisible.
+- Une seule zone « forte » par viewport : les autres sections sont plus calmes.
+- Les transitions entre champs sont des bords francs ou des vagues SVG, pas des `border-radius`.
+
+### 7.4 Le bandeau d'informations (board)
+
+Le composant le plus utile d'un site d'événement :
+
+```
+┌ FESTIVAL AFRO-FRANCOPHONE ─────────────── LA FIBRE AIR ┐
+│ VOL          DESTINATION    DATES          BILLETTERIE │
+│ LFTRIP27     MALTA          03–06 JUIN 27  OUVERTE     │
+│ DÉPART DANS  173 J   17 H   29 MIN   11 S              │
+└────────────────────────────────────────────────────────┘
+```
+
+- Grille label/valeur, `tabular-nums`, 4 colonnes → 2 sur mobile → 2 rangées.
+- Le board est un composant **container query** : il s'adapte à sa colonne, pas au viewport.
+- Version accessible : `<dl>` réel + visuel `aria-hidden`.
+- Bordure, ombre et typographie du board sont cohérentes avec le reste de l'affiche (pas un widget SaaS).
+
+### 7.5 Règles de débord
+
+- `overflow-x: clip` (pas `hidden`) sur les sections qui débordent ; `body` reste scrollable.
+- Tout élément rotationné doit avoir une marge de sécurité : à 320 px, il ne crée pas de scroll horizontal.
+- Les stickers/débords ne doivent jamais recouvrir un CTA ou un champ.
+- Teste 320 / 375 / 768 / 1440 avec les rotations actives.

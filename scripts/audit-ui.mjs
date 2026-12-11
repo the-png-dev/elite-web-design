@@ -15,6 +15,10 @@
  * Dépendances (dans le projet audité ou à la racine du skill) :
  *   npm i -D playwright axe-core && npx playwright install chromium
  *
+ * Environnement :
+ *   CHROMIUM_PATH=/chemin/vers/chromium   Utilise un Chromium déjà installé
+ *                                          (CI hors ligne, build Playwright absent).
+ *
  * Sortie 1 si au moins un problème bloquant est détecté.
  */
 
@@ -209,6 +213,8 @@ const COLLECT = () => {
   )
     .filter((el) => {
       if (!visible(el)) return false;
+      // Les contrôles décoratifs/honeypot sont exclus du budget tactile.
+      if (el.closest('[aria-hidden="true"]')) return false;
       // Les liens inline dans un paragraphe sont exemptés (WCAG 2.2 target size).
       if (el.tagName === "A" && getComputedStyle(el).display === "inline") return false;
       const rect = el.getBoundingClientRect();
@@ -311,6 +317,61 @@ const COLLECT = () => {
     .filter((video) => !video.muted)
     .length;
 
+  const svgHeadings = Array.from(document.querySelectorAll("h1,h2,h3,h4,h5,h6"))
+    .filter((heading) => heading.querySelector("svg") && !(heading.textContent || "").trim())
+    .map((heading) => heading.tagName.toLowerCase())
+    .slice(0, 8);
+
+  const videoIssues = Array.from(document.querySelectorAll("video"))
+    .map((video) => {
+      const problems = [];
+      if (!video.getAttribute("poster")) problems.push("poster");
+      if (video.autoplay && !video.muted) problems.push("autoplay non muet");
+      if (!video.hasAttribute("playsinline")) problems.push("playsinline");
+      if (
+        video.getAttribute("aria-hidden") !== "true" &&
+        !video.getAttribute("aria-label") &&
+        !video.getAttribute("title")
+      ) {
+        problems.push("sans nom/aria-hidden");
+      }
+      return problems.length
+        ? { src: (video.currentSrc || video.getAttribute("src") || "video").slice(0, 60), problems }
+        : null;
+    })
+    .filter(Boolean);
+
+  const loader = (() => {
+    const el = Array.from(
+      document.querySelectorAll(".loader,[data-loader],[data-arrivee]")
+    ).find((node) => {
+      if (!visible(node)) return false;
+      const rect = node.getBoundingClientRect();
+      return (
+        getComputedStyle(node).position === "fixed" &&
+        rect.width >= window.innerWidth * 0.9 &&
+        rect.height >= window.innerHeight * 0.8
+      );
+    });
+    if (!el) return { present: false };
+    return {
+      present: true,
+      skip: Boolean(
+        el.querySelector("[data-loader-skip], .loader_passer, [data-skip], button, a[href]")
+      ),
+      locked: getComputedStyle(document.documentElement).overflow === "hidden",
+    };
+  })();
+
+  const fontFamilies = [
+    ...new Set(
+      Array.from(document.querySelectorAll("body *"))
+        .filter(visible)
+        .map((el) => getComputedStyle(el).fontFamily.split(",")[0].replace(/["']/g, "").trim())
+        .filter(Boolean)
+    ),
+  ].slice(0, 12);
+
   const audit = window.__audit || { lcp: 0, cls: 0 };
 
   return {
@@ -330,6 +391,10 @@ const COLLECT = () => {
     animationStats,
     willChangeCount,
     autoplayVideos,
+    svgHeadings,
+    videoIssues,
+    loader,
+    fontFamilies,
     landmarks: {
       main: document.querySelectorAll("main").length,
       nav: document.querySelectorAll("nav").length,
@@ -393,7 +458,9 @@ const report = {
 const warnings = report.warnings;
 const issues = report.issues;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(
+  process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}
+);
 
 try {
   for (const route of routes) {
@@ -531,6 +598,24 @@ try {
             );
           if (metrics.autoplayVideos > 0)
             issues.push(`${prefix} — ${metrics.autoplayVideos} vidéo(s) autoplay non muette(s)`);
+          if (metrics.svgHeadings.length)
+            issues.push(
+              `${prefix} — ${metrics.svgHeadings.length} titre(s) sans texte réel (SVG muet) : ${metrics.svgHeadings.join(", ")}`
+            );
+          if (metrics.videoIssues.length)
+            issues.push(
+              `${prefix} — vidéo : ${metrics.videoIssues
+                .map((video) => `${video.src} (${video.problems.join(", ")})`)
+                .join(" ; ")}`
+            );
+          if (metrics.loader.present && !metrics.loader.skip)
+            issues.push(`${prefix} — loader plein écran sans bouton « passer »`);
+          if (metrics.loader.present && metrics.loader.locked)
+            warnings.push(`${prefix} — scroll verrouillé par le loader au moment de l'audit`);
+          if (metrics.fontFamilies.length > 5)
+            warnings.push(
+              `${prefix} — ${metrics.fontFamilies.length} familles de fontes visibles (> 5) : ${metrics.fontFamilies.join(", ")}`
+            );
           if (metrics.animationStats.infinite > 12)
             warnings.push(
               `${prefix} — ${metrics.animationStats.infinite} animations infinies (budget motion dépassé)`

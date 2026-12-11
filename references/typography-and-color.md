@@ -1,4 +1,29 @@
-# Typographie Éditoriale & Système Colorimétrique OKLCH
+# Typographie Éditoriale & Système Colorimétrique
+
+Deux régimes cohabitent : **OKLCH dual-theme** pour les produits et l'éditorial, **encres plates mono-thème** pour les affiches, événements et campagnes. Le choix se fait par archétype, pas par habitude.
+
+---
+
+## 0. Rôles typographiques
+
+Une famille ne se choisit pas « parce qu'elle est belle », mais parce qu'elle a un **rôle**.
+
+| Rôle | Fonction | Exemples | Budget |
+|---|---|---|---|
+| **Marque** | Logo, wordmark, édition | Fonte client ou SVG outline | 1, souvent en SVG |
+| **Display** | Titres, lockups, affiche | Unbounded, Archivo Black, Clash Display | 1 |
+| **Corps** | Paragraphes, UI, formulaires | Barlow, Public Sans, General Sans | 1 |
+| **Données** | Chiffres, board, code, métadonnées | Doto, IBM Plex Mono, Geist Mono | 0–1 |
+| **Accent** | Annotation manuscrite, tampon | Caveat, Gochi Hand | 0–1 |
+
+Règles :
+
+- **2 familles par défaut** (Display + Corps). **3 à 5 pour un Pop Poster**, si chaque rôle est réellement utilisé au moins deux fois.
+- **≤ 6 fichiers** réellement chargés, **≤ 2 preloads**. Une famille variable couvre plusieurs poids.
+- Chaque famille doit justifier sa présence : si elle n'apparaît qu'une fois, c'est une image, pas une fonte.
+- Un titre tracé en SVG compte comme rôle Display : il ne coûte pas de fichier, mais il coûte de la maintenance (voir `media-and-visuals.md`).
+
+---
 
 ## 1. Pourquoi OKLCH plutôt que HSL/HEX
 HSL trompe l'œil : un jaune à 50% de luminosité paraît aveuglant comparé à un bleu à 50%. **OKLCH (`oklch(L C H)`)** garantit une luminosité perçue (`L`) constante quelle que soit la teinte (`H`).
@@ -27,6 +52,37 @@ Ces valeurs sont celles du starter. Toute modification passe `node scripts/check
 
 ---
 
+### Palette d'affiche (encres plates)
+
+Pour un Pop Poster, oublie les surfaces élevées et les dégradés de profondeur : une affiche a des **aplats**.
+
+- **4 à 6 encres** + papier + encre. Une encre dominante (40–50 %), une secondaire (20–25 %), 1–2 accents (10 % chacun), le reste en papier/encre.
+- **Champs durs** : chaque section est un aplat, pas une carte flottante. Un seul dégradé autorisé s'il est diégétique (ciel, mer, sable, coucher de soleil).
+- **Pas de gris générique** : si tu as besoin d'une nuance, utilise `color-mix(in srgb, var(--ink) 62%, transparent)` ou un ton de l'encre.
+- **Mono-thème assumé** : `color-scheme: light`, pas de toggle. Un site de festival n'a pas besoin d'un thème sombre ; il a besoin d'une affiche cohérente.
+
+**Le piège : le contraste par champ.** Une encre unique ne marche pas sur tous les aplats. Exemple mesuré :
+
+| Encre / fond | Ratio | Verdict |
+|---|---|---|
+| `#fff` / rose `#F867BA` | 2.75:1 | ❌ AA |
+| `#111` / rose `#F867BA` | 6.87:1 | ✅ |
+| `#fff` / bleu `#1E7FD8` | 4.13:1 | ❌ texte normal |
+| `#fff` / bleu `#1A6FC0` | 5.17:1 | ✅ |
+| `#111` / sable `#FDC04B` | 11.53:1 | ✅ |
+| `#fff` / marine `#023563` | 12.41:1 | ✅ |
+
+Règles :
+
+- Choisis l'encre **par champ**, pas par thème : encre sombre sur les aplats clairs/saturés, papier sur les aplats sombres.
+- Le blanc sur un aplat moyen sature (rose, bleu, vert) : réserve-le au texte large (≥ 24 px ou 18.66 px bold) et vérifie 3:1.
+- Ne compense jamais par une graisse plus épaisse ou une ombre portée.
+- Vérifie chaque paire : `node scripts/check-contrast.mjs --file assets/poster-tokens.css`.
+
+`assets/poster-tokens.css` fournit une palette d'affiche de départ avec ses paires AA déclarées.
+
+---
+
 ## 2. Pairings Typographiques Éprouvés (Google Fonts / Fontshare)
 
 Choisis selon l'archétype du projet :
@@ -38,6 +94,7 @@ Choisis selon l'archétype du projet :
 | **Studio Créatif / Portfolio** | `Syne` ou `Clash Display` (Fontshare) | `General Sans` ou `Manrope` | `Space Mono` |
 | **Fintech / Editorial Moderne** | `Newsreader` (avec italiques soignées) | `Plus Jakarta Sans` | `JetBrains Mono` |
 | **Brutaliste / Industriel** | `Anton` ou `Bebas Neue` ou `Archivo Black` | `Archivo` ou `IBM Plex Sans` | `Fragment Mono` |
+| **Pop Poster / Événement** | `Unbounded` ou `Archivo Black` ou `Clash Display` | `Barlow` ou `Public Sans` | `Doto` ou `JetBrains Mono` + une manuscrite (`Caveat`, `Gochi Hand`) |
 
 ---
 
@@ -60,7 +117,7 @@ Choisis selon l'archétype du projet :
 
 ## 4. Chargement des fontes (performance)
 
-Deux familles suffisent : **Display + Body**. La mono est optionnelle et ne doit être chargée que si elle est réellement utilisée à l'écran.
+Deux familles suffisent pour un produit ou un éditorial : **Display + Body**. Pour un Pop Poster, 3 à 5 rôles sont légitimes (marque, display, corps, données, manuscrite) — à condition que chacun serve réellement. La mono et la manuscrite ne se chargent que si elles sont visibles à l'écran.
 
 - Préfère une **variable font** : un fichier couvre plusieurs poids.
 - Self-host en production, subset latin/latin-ext, `font-display: swap`.
@@ -97,4 +154,5 @@ Deux familles suffisent : **Display + Body**. La mono est optionnelle et ne doit
 - Les métadonnées à 11–12 px sont du texte normal : pas de gris clair « élégant » qui échoue AA.
 - Les placeholders, hints et labels comptent aussi.
 - Ne compense pas un contraste faible par une graisse plus épaisse : ça reste illisible.
-- Teste les deux thèmes et les surfaces élevées, pas seulement le fond de page.
+- Teste **chaque paire encre/fond réelle**, pas seulement les tokens de thème : un site d'affiche a 5–7 fonds.
+- Teste les deux thèmes d'un produit et le mono-thème d'une campagne, pas l'un à la place de l'autre.

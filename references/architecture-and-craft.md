@@ -1,4 +1,4 @@
-# Les 13 Détails Invisibles des Grands Designers
+# Les Détails Invisibles des Grands Designers
 
 Ce qui sépare un bon template d'un site d'exception réside dans la somme de micro-décisions optiques et techniques :
 
@@ -11,6 +11,7 @@ Ce qui sépare un bon template d'un site d'exception réside dans la somme de mi
    La formule complète est `inner = outer - padding - border`, **par coin** si le padding est asymétrique. Si le résultat est négatif, mets `0`.
    Exemple : carte `border-radius: 20px`, `padding: 8px`, `border: 1px` → enfant `11px` (et non 12). Si le padding dépasse le rayon, l'enfant est carré.
    Deux rayons identiques imbriqués créent une épaisseur visuelle disgracieuse dans les coins.
+   **Exception** : un langage de découpes (`clip-path`) n'a pas de rayons. La règle devient alors « l'enfant s'inscrit dans la découpe du parent avec un retrait de padding », et le focus ring doit être dessiné à l'extérieur de la découpe.
 
 3. **Alignement Optique (Optical Alignment)**
    Les mathématiques pures trompent l'œil :
@@ -62,3 +63,27 @@ Ce qui sépare un bon template d'un site d'exception réside dans la somme de mi
 
 13. **Amélioration Progressive (No-JS)**
     Le contenu critique ne doit pas dépendre du JS. Les révélations `whileInView` partent à `opacity: 0` côté serveur : ajoute `data-reveal` et le fallback `@media (scripting: none)` du starter. Les formulaires ont un fallback HTML, les liens sont de vrais liens, les menus restent utilisables sans hydratation.
+
+14. **La Découpe comme Système**
+    Un `clip-path` irrégulier n'est pas un accident : c'est une **forme de marque**. Déclare 3 à 5 variantes tokenisées (`--forme-bouton`, `--forme-carte`, `--forme-icone`), applique-les par rôle, et garde le focus visible (le contour est coupé par `clip-path` sur certains navigateurs : ajoute un wrapper ou un `outline` externe).
+    - Jamais de découpe sur un paragraphe long : les bords irréguliers fatiguent la lecture.
+    - Les zones cliquables restent ≥ 44 px, même si la forme paraît plus petite.
+    - La découpe ne doit pas créer d'overflow horizontal à 320 px.
+
+15. **La Rotation Déterministe**
+    Une affiche a du désordre, mais un désordre **indexé** : `[-6deg, -3deg, 2deg, 5deg][i % 4]`, jamais `Math.random()` au render (sinon le SSR et l'hydratation divergent, et la capture change à chaque visite).
+    - 2 à 3 rotations par section maximum.
+    - Une rotation ne porte jamais un texte long ni un champ de formulaire.
+    - À 320 px, réduis l'amplitude ou supprime la rotation.
+
+16. **La Matière Imprimée**
+    Le grain est un détail ; la matière est un système. Choisis **une** texture dominante (grain, trame, misregistration) et applique-la aux surfaces décoratives, pas au texte.
+    - Grain à 0.025–0.04, `pointer-events: none`, jamais sur un champ.
+    - Trame/halftone réservée aux aplats ; vérifie le contraste après texture.
+    - Pas de texture plein écran qui scrolle : coût GPU et lisibilité.
+
+17. **Le Billet, la Perforation, le Tampon**
+    Les objets imprimés ont des **détails de fabrication** qui vendent l'illusion : perforation en bord de billet, ombre papier, tampon légèrement rotationné, bord blanc de sticker.
+    - Ces détails sont décoratifs : jamais une zone cliquable, jamais une information critique.
+    - Le focus ring et la cible tactile restent ceux d'un bouton normal.
+    - Un seul objet « fort » par section ; trois tampons collés ne font pas une affiche.

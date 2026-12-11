@@ -276,7 +276,82 @@ gsap.from(split.words, {
 
 ---
 
-## 8. Canvas 2D
+## 8. Objets physiques (Pop Poster)
+
+Un site-concept manipule des **objets** : un tableau de vol, une pile de photos, un billet, un passeport. Ce sont des moments forts, pas des décors permanents. Chaque objet a une machine à états explicite et un fallback.
+
+### Règles communes
+
+- États nommés : `is-attente` → `is-pile` / `is-pose` / `is-choisie`. Une seule source de vérité (classe sur le conteneur).
+- `IntersectionObserver` pour déclencher, `threshold` 0.3–0.5 ; on n'anime qu'une fois à l'entrée, sauf interaction.
+- WAAPI (`element.animate`) plutôt qu'une librairie : keyframes, `delay` par index, `fill: "backwards"`, `finished.catch()`.
+- Interruptible : une nouvelle interaction annule les animations en cours (`getAnimations().forEach(a => a.cancel())`).
+- Tactile : pas de hover-only. Un tap sélectionne/soulève (`pointerdown` + `matchMedia("(pointer: coarse)")`).
+- A11y : le visuel est `aria-hidden`, la donnée réelle est dans un `<dl>` ou un texte `sr-only`. Le focus reste visible malgré les rotations/clips.
+- Reduced-motion : rends l'état final immédiatement, sans stagger ni rotation animée.
+
+### Split-flap (tableau de vol)
+
+```html
+<div class="board" data-board aria-hidden="true">
+  <span class="tile" data-tile="L"><i>L</i></span>
+  <span class="tile" data-tile="F"><i>F</i></span>
+</div>
+<dl class="sr-only"><dt>Vol</dt><dd>LFTRIP27</dd></dl>
+```
+
+- Une tuile = un caractère, largeur calculée par `--n-*` et container query.
+- Entrée : `rotateX(-90deg) → 0` avec stagger de 20–40 ms ; en reduced-motion, pas de rotation.
+- Mise à jour : ne remplace pas le texte avant la fin de la rotation (ou accepte un léger cross-fade).
+- Le board ne doit jamais être la **seule** source d'une information critique.
+
+### Pile de cartes / deal
+
+```js
+const tiles = [...root.querySelectorAll("[data-card]")];
+const io = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  io.disconnect();
+  tiles.forEach((el, i) => {
+    el.animate(
+      [
+        { opacity: 0, transform: "translateY(-120%) rotate(-8deg)" },
+        { opacity: 1, transform: "translateY(3%) rotate(-5deg)", offset: 0.72 },
+        { opacity: 1, transform: "translateY(0) rotate(-4deg)" },
+      ],
+      { duration: 820, delay: i * 70, easing: "cubic-bezier(.2,.9,.3,1.25)", fill: "backwards" }
+    ).finished.catch(() => {});
+  });
+}, { threshold: 0.45 });
+io.observe(root);
+```
+
+- Rotation déterministe par index (`[-5, 3, -2, 4][i % 4]`), jamais `Math.random()`.
+- Sur tactile, `is-choisie` soulève la carte ; une seule à la fois.
+- Ne bloque pas le scroll : pas de `preventDefault` sur `touchmove`.
+
+### Billet & passeport
+
+- Billet : `clip-path` + perforation décorative ; le CTA reste un vrai bouton, focus ring compensé (`outline-offset`).
+- Passeport / pages : section `sticky` + `--course` calculée (`100svh * (0.55 + 0.65 * --doubles)`), progression au scroll, pas de hijack.
+- Mobile / reduced-motion : version statique en grille, lien d'ancre vers la liste complète.
+- Un scroll narratif de plus de 3 viewports est un coût : prévois un bouton « passer ».
+
+### Tampon, sticker, marquee
+
+- Tampon : `scale(1.3) rotate(-8deg) → scale(1)`, 220–280 ms, `--ease-impact`, une fois.
+- Sticker : rotation fixe par index, ombre papier, bord blanc ; 3 rotations max.
+- Marquee : duplication `aria-hidden`, pause au hover/focus, `animation-play-state`, arrêt en reduced-motion.
+
+### Budget
+
+- ≤ 60 lignes de JS par objet, aucune librairie.
+- Un seul objet « fort » par section ; le reste en feedback.
+- Test 60 fps, mobile milieu de gamme, et sans JS : le contenu reste lisible.
+
+---
+
+## 9. Canvas 2D
 
 ```ts
 const canvas = document.querySelector<HTMLCanvasElement>("#field")!;
@@ -315,7 +390,7 @@ io.observe(canvas);
 
 ---
 
-## 9. Curseur, magnétisme, drag, marquee
+## 10. Curseur, magnétisme, drag, marquee
 
 ### Magnétisme
 ```tsx
@@ -350,7 +425,7 @@ if (!finePointer || reduce) return null;
 
 ---
 
-## 10. Transitions de page
+## 11. Transitions de page
 
 ```ts
 function navigate(url: string) {
@@ -374,7 +449,7 @@ function navigate(url: string) {
 
 ---
 
-## 11. Lottie / Rive
+## 12. Lottie / Rive
 
 - **Lottie** : animations After Effects, JSON ; attention au poids et aux expressions.
 - **Rive** : state machines interactives, runtime plus léger pour l'interactif.
@@ -383,13 +458,14 @@ function navigate(url: string) {
 
 ---
 
-## 12. Checklist 2D
+## 13. Checklist 2D
 
 - [ ] Une intention, un moment fort, pas 12 effets.
 - [ ] `transform`/`opacity`/`clip-path` uniquement pour le mouvement.
 - [ ] `prefers-reduced-motion` rend les états finaux.
 - [ ] Contenu lisible sans JS.
 - [ ] Scroll natif, pas de hijack.
+- [ ] Objets : états explicites, interruptibles, tap sur tactile, `sr-only` réel.
 - [ ] Canvas : DPR ≤ 2, pause hors écran, fallback accessible.
 - [ ] GSAP : `ctx.revert()`, Lenis détruit, ticker retiré.
 - [ ] View Transitions avec fallback.

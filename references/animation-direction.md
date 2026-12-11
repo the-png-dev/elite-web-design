@@ -35,6 +35,7 @@ Puis choisis les couches :
 | Produit technique, précision | Motion springs + transitions d'état + View Transitions | Rebonds élastiques partout |
 | Immersif, storytelling | GSAP ScrollTrigger + Lenis + scène 3D | Scroll hijack, 10 s avant le contenu |
 | Tactile, craft | Springs douces + lift + ombre + grain | Mouvement linéaire, verre plastique |
+| Objet / affiche / jeu | WAAPI + CSS 3D + machine à états (palette, pile, billet) | Reveals génériques, 3D gratuite |
 | Avant-garde | `steps()`, coupes franches, grilles, typo cinétique | Lissage mou qui dilue le propos |
 
 Détails d'implémentation : `animation-2d.md`, `animation-3d-shaders.md` et la référence GSAP `gsap/README.md` (timelines, ScrollTrigger, SplitText, Flip, Draggable, SVG).
@@ -61,6 +62,7 @@ Détails d'implémentation : `animation-2d.md`, `animation-3d-shaders.md` et la 
 | Precision Technical | 180–320 ms | 120–200 ms | Quint Out / spring 500/30 | État qui morphe, data qui se réordonne |
 | Warm Tactile | 350–600 ms | 220–320 ms | Spring 300/28 | Lift, squash léger, ombre qui s'adoucit |
 | Spatial / Immersive | 800–1600 ms | 400–700 ms | Expo Out / linear (caméra) | Scroll narratif, profondeur, shader |
+| Pop Poster / Objet | 400–900 ms | 180–320 ms | `cubic-bezier(.2,.9,.3,1.25)` (impact) / `--ease-paper` | Palette, pile, billet, tampon |
 | Neo-Brutalist | 80–160 ms | 60–120 ms | `steps(4)` / linear | Coupe franche, offset, grille |
 
 **Règle de sortie** : une sortie est 25–40 % plus rapide que l'entrée. Une modale qui met 400 ms à partir est une modale qui frustre.
@@ -86,6 +88,29 @@ Contraintes :
 - Le contenu principal est lisible **avant** la fin de l'animation.
 - Aucune animation ne bloque le scroll, le clic ou la lecture.
 - Le premier rendu (LCP) ne dépend pas d'une scène 3D.
+
+### Act 0 — l'ouverture (loader)
+
+Un loader n'est pas un moment fort : c'est une **porte**. Il est justifié quand il installe un monde (nuages, logo, arrivée), jamais pour masquer un temps de chargement.
+
+Règles :
+
+- **2,5 s maximum** avant le contenu principal ; au-delà, le contenu s'affiche et l'ouverture se termine en parallèle.
+- **Toujours skippable** : bouton « passer » visible, focusable, `Escape` si possible.
+- **Pas de blocage du scroll** au-delà de l'ouverture ; le verrou (`overflow: hidden`) est retiré dans tous les cas (timeout, erreur, reduced-motion, no-JS).
+- **LCP** : le poster/hero est déjà dans le DOM et peint sous le loader ; le loader ne retarde pas le premier paint.
+- **Reduced-motion** : pas de séquence, affichage instantané de l'état final.
+- **No-JS** : le contenu est visible ; le loader est masqué par `@media (scripting: none)` ou un `<noscript>`.
+- **Pas de faux pourcentage** : une barre qui ment est pire qu'une absence de barre.
+- Teste en 3G lente : le loader ne doit pas devenir un écran d'attente de 8 s.
+
+```css
+html.is-arrivee { overflow: hidden; }
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .loader { display: none; }
+  html.is-arrivee { overflow: auto; }
+}
+```
 
 ---
 

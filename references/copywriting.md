@@ -31,6 +31,18 @@ Bon      : « Clôturez votre comptabilité en 2 jours, pas en 2 semaines. »
 - Un CTA principal, un secondaire maximum.
 - Une preuve discrète (logo, chiffre, citation) si elle est réelle.
 
+### Événement / campagne
+
+Un site d'événement vend une **date et une promesse**, pas une plateforme.
+
+- **Hero** : nom + édition + lieu + dates + CTA. Pas de slogan abstrait à la place des faits.
+- **Board** : `Vol / Destination / Dates / Billetterie` — les valeurs doivent rester lisibles hors contexte.
+- **Offre** : « 200 € — accès aux concerts et soirées, boat party en option ». Le prix et l'inclus sont dans la même phrase.
+- **Programme** : « Jeu 3 juin, 22h–04h · Soirée de bienvenue · Inclus dans le billet ». Horaires littéraux, badges explicites.
+- **FAQ** : réponds comme un humain au support, pas comme un communiqué. « Oui, en 2, 3 ou 4 fois. Réserve depuis Shotgun. »
+- **Last call** : urgence seulement si elle est vraie et datée. Pas de « plus que 3 places » inventé.
+- **Microcopy diégétique** : la métaphore peut nommer les sections (« Embarquement », « Choisis ton siège »), mais le bouton final dit ce qu'il fait (« Réserver mon billet »).
+
 ---
 
 ## 3. CTA
@@ -56,6 +68,7 @@ Le CTA doit décrire ce qui se passe après le clic. Pas de bouton mort, pas de 
 | Succès | « Projet créé. Invitez votre équipe. » + action suivante | « Succès ! » |
 | Destructif | « Supprimer définitivement 12 fichiers ? Cette action est irréversible. » | « Êtes-vous sûr ? » |
 | Recherche vide | « Aucun résultat pour “facture”. Essayez “factures” ou “paiement”. » | « 0 résultat » |
+| Formulaire événement | « Ton e-mail sert uniquement à t'annoncer le line-up. » + champ « Ne pas remplir » caché | « Inscrivez-vous à notre newsletter » |
 
 Règles :
 
@@ -97,3 +110,4 @@ Règles :
 - [ ] Les chiffres et citations sont réels ou signalés comme fictifs.
 - [ ] Le ton est cohérent d'un bout à l'autre.
 - [ ] Le copy est relu à voix haute : une phrase = une idée.
+- [ ] Pour un événement : dates, lieu, prix, inclus/option identiques dans le hero, le board, l'offre, la FAQ et le footer.

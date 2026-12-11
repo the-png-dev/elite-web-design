@@ -33,6 +33,25 @@ background: linear-gradient(
    - Crée des schémas d'architecture, flux animés (`stroke-dasharray` + `stroke-dashoffset`), ou grilles isométriques directement en **SVG inline propres** stylisés avec les variables CSS (`stroke="var(--border-strong)"`). Avantage : netteté Retina infinie, poids < 3 Ko, et adaptation instantanée Light/Dark mode !
 3. **Favicon & Brand Mark SVG** : Toujours inclure un logo géométrique vectoriel net (même minimaliste) plutôt que du texte brut seul dans la navbar.
 
+### 2.1 Typographie-image (titres en SVG)
+
+Un titre découpé, c'est un **rôle display**, pas une image décorative. Utilise-le pour un nom d'événement, une édition, un wordmark — jamais pour du contenu CMS ou un paragraphe.
+
+**Recette**
+
+1. Vectorise le titre (une lettre = un `<path>` ou un `<g>`), `viewBox` propre, `fill: currentColor`.
+2. Le texte réel reste dans le DOM : `<h1><span class="sr-only">Nom complet</span><svg aria-hidden="true">…</svg></h1>`.
+3. Pour un logo seul, `role="img"` + `aria-label` sur le SVG ; pour un titre de section, `aria-hidden` + texte `sr-only`.
+4. Anime les lettres avec `transform`/`opacity` (masque, translation, rotation légère), `transform-box: fill-box`, stagger court. En reduced-motion, rends l'état final.
+5. Prévois un fallback : si le SVG ne charge pas, le `sr-only` reste lisible ; si la fonte display est disponible, un titre texte ombré peut suffire.
+
+**Limites**
+
+- Le texte n'est ni sélectionnable ni traduisible : re-outline par langue, ou garde un titre texte pour l'i18n.
+- Poids : 15–25 Ko par titre. Au-delà, repasse en fonte + `clip-path`.
+- Pas de titre-image pour une information critique (prix, date, lieu) : garde du texte réel visible.
+- Un `h1` uniquement en SVG est fragile pour le SEO : garde une vraie chaîne dans le `h1` ou dans un `sr-only`.
+
 ---
 
 ## 3. Glassmorphism Juste (vs Amateur)
@@ -76,6 +95,27 @@ Pour la scène complète, les shaders GLSL, le pipeline d'assets et les budgets 
 </picture>
 ```
 
+### Vidéo hero cinématique
+
+Pour un hero vidéo qui porte la DA (festival, lieu, produit en mouvement) :
+
+```html
+<video muted loop playsinline preload="none" aria-hidden="true"
+       disablepictureinpicture disableremoteplayback
+       poster="/hero-16x9.webp">
+  <source src="/hero-1080-av1.mp4" type='video/mp4; codecs="av01.0.08M.08"'>
+  <source src="/hero-1080-hevc.mp4" type='video/mp4; codecs="hvc1.1.6.L120.B0"'>
+  <source src="/hero-900-h264.mp4" type='video/mp4; codecs="avc1.640028"'>
+</video>
+```
+
+- **Échelle de codecs** : AV1 → HEVC → H.264. Le navigateur prend le premier qu'il sait lire.
+- **Art direction** : un poster `<picture>` portrait/paysage, et si besoin deux montages vidéo (9:16 / 16:9) choisis par `matchMedia("(orientation: portrait)")`.
+- **Démarrage** : `preload="none"`, puis `video.play().catch(() => {})` après le loader / à l'`IntersectionObserver`. Jamais de `play()` qui bloque le rendu.
+- **Pause** : hors écran (`IntersectionObserver`) et sur `visibilitychange`. Respecte `prefers-reduced-motion` : affiche le poster, ne joue pas.
+- **Budget** : 6–10 s en boucle, 720p portrait / 1080p paysage, 2–4 Mo maximum pour le hero, pas d'audio. Un poster LQIP couvre le premier paint.
+- **A11y** : `aria-hidden` si purement décoratif, pas de parole sans sous-titres, bouton pause visible si la vidéo dure plus de 5 s.
+
 ---
 
 ## 6. Grain, Textures & Détails
@@ -84,3 +124,20 @@ Pour la scène complète, les shaders GLSL, le pipeline d'assets et les budgets 
 - `mix-blend-mode` avec parcimonie : vérifie le contraste réel, pas seulement la capture.
 - Les dégradés de surface restent subtils : un fond qui « respire » ne doit pas créer de banding.
 - Les ombres doivent être cohérentes avec une source de lumière : une seule direction par page.
+
+### Textures d'impression (Pop Poster)
+
+Une affiche n'est pas un dégradé : c'est de l'encre sur du papier. Ajoute **une** matière dominante, pas cinq.
+
+| Texture | Recette | Garde-fou |
+|---|---|---|
+| **Grain papier** | `feTurbulence` en overlay ou PNG tiling, opacité 0.025–0.04 | `pointer-events: none`, jamais sur un champ de saisie |
+| **Trame / halftone** | `radial-gradient(circle, var(--ink) 0.8px, transparent 1px) 0 0 / 3px 3px` en `mask` ou fond d'un aplat | Réserve aux aplats décoratifs ; le texte garde un fond net |
+| **Misregistration** | Deux copies décalées de 1–2 px, `mix-blend-mode: multiply`, couleurs complémentaires | Décoratif uniquement ; ne dégrade pas la lisibilité |
+| **Découpe / die-cut** | `clip-path` irrégulier + bord papier (`filter: drop-shadow(0 0 0 var(--paper))` ou double wrapper) | Le focus ring reste visible ; cible ≥ 44 px |
+| **Perforation** | `radial-gradient` répété en bord de billet, ou `border-image` | Purement décoratif ; pas de zone cliquable dessus |
+| **Sticker** | Rotation déterministe, ombre papier, bord blanc | 3 rotations max, pas sur du texte long |
+
+- La texture ne remplace pas la hiérarchie : une affiche lisible en niveaux de gris fonctionne.
+- Vérifie le contraste **après** texture : un grain à 0.04 peut faire passer un texte limite sous AA.
+- Pas de texture plein écran qui scrolle : coût GPU et lisibilité.

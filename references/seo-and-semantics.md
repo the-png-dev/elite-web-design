@@ -58,7 +58,25 @@ Ajoute du JSON-LD quand le contenu s'y prête :
 </script>
 ```
 
-Types utiles : `Organization`, `WebSite`, `Product`, `SoftwareApplication`, `Article`, `FAQPage`, `BreadcrumbList`. Ne balise que ce qui est visible sur la page.
+Types utiles : `Organization`, `WebSite`, `Product`, `SoftwareApplication`, `Article`, `FAQPage`, `BreadcrumbList`, `Event`, `MusicEvent`, `Festival`, `EducationEvent`. Ne balise que ce qui est visible sur la page.
+
+Pour un événement, le JSON-LD porte les dates, le lieu, le statut et l'offre :
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "MusicEvent",
+  "name": "Nom de l'événement",
+  "startDate": "2027-06-03",
+  "endDate": "2027-06-06",
+  "eventStatus": "https://schema.org/EventScheduled",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": { "@type": "Place", "name": "Malte", "address": { "@type": "PostalAddress", "addressCountry": "MT" } },
+  "offers": { "@type": "Offer", "price": "200", "priceCurrency": "EUR", "availability": "https://schema.org/InStock" }
+}
+```
+
+Un `eventStatus` ou un prix faux est pire que pas de JSON-LD : il se désynchronise et trompe les moteurs.
 
 ---
 
@@ -69,7 +87,8 @@ Types utiles : `Organization`, `WebSite`, `Product`, `SoftwareApplication`, `Art
 - Pages marketing en SSR/SSG. Évite le contenu client-only pour le SEO.
 - Un seul domaine canonique, redirections 301 propres.
 - Liens internes descriptifs (« voir les tarifs »), pas « cliquez ici ».
-- `hreflang` si plusieurs langues, avec URLs distinctes.
+- `hreflang` si plusieurs langues, avec URLs distinctes et `x-default`.
+- **Campagne / événement** : URL stable (`/edition-2027`), redirection de l'édition précédente, page post-event conservée (galerie, remerciements) plutôt que supprimée. Le `lastmod` du sitemap suit les drops de line-up et l'ouverture/fermeture de la billetterie.
 
 ### Next.js (App Router)
 
@@ -121,7 +140,8 @@ const price = new Intl.NumberFormat(locale, {
 - Les sections suivent l'arc : clarté → preuve → démonstration → réassurance → action.
 - Chaque page a au moins un lien interne utile et un CTA clair.
 - Les images ont un `alt` descriptif ; les images décoratives ont `alt=""`.
-- Pas de texte dans les images (sauf logo), pas de contenu caché pour le SEO.
+- Pas de texte informatif uniquement dans une image. **Exception** : un titre display peut être tracé en SVG si le texte réel est présent dans le DOM (`sr-only` ou visible), si le `h1` reste une vraie chaîne, et si le titre n'est pas du contenu CMS. Les prix, dates et conditions restent du texte.
+- Pas de contenu caché pour le SEO.
 
 ---
 

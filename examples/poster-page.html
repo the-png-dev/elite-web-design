@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Fibre Trip XXL — Malte, 3–6 juin 2027</title>
+  <meta name="description" content="Quatre jours de concerts, de soirées et de boat party à Malte. Billets à partir de 200 €, line-up annoncé progressivement.">
+  <meta name="theme-color" content="#1a6fc0">
+  <link rel="canonical" href="https://exemple.fr/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="La Fibre Trip XXL — Malte, 3–6 juin 2027">
+  <meta property="og:description" content="Concerts à la plage, soirées à thème et boat party. Quatre jours avec La Fibre.">
+  <meta property="og:locale" content="fr_FR">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f867ba'/%3E%3Ctext x='32' y='46' font-family='Arial Black,sans-serif' font-size='40' text-anchor='middle' fill='%23fffdf7'%3EF%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Caveat:wght@500;600&family=Doto:wght@400;600;700&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* Tokens : voir assets/poster-tokens.css */
+    :root {
+      color-scheme: light;
+      --paper: #fffdf7;
+      --ink: #141414;
+      --rose: #f867ba;
+      --marine: #023563;
+      --ciel: #8fd3f4;
+      --sable: #fdc04b;
+      --palmier: #1e7a3a;
+      --or: #e9c46a;
+      --bleu-page: #1a6fc0;
+      --f-display: "Unbounded", "Archivo Black", system-ui, sans-serif;
+      --f-body: "Barlow", "Public Sans", system-ui, sans-serif;
+      --f-data: "Doto", "JetBrains Mono", monospace;
+      --f-hand: "Caveat", "Gochi Hand", cursive;
+      --forme-bouton: polygon(2.64% 2.5%, 100% 0%, 93.55% 100%, 0% 100%);
+      --forme-carte: polygon(0.45% 0%, 99.45% 1.96%, 100% 99.16%, 0% 100%);
+      --forme-billet: polygon(0% 3%, 2% 0%, 100% 1.5%, 98.5% 100%, 0.5% 98.5%);
+      --shadow-paper: 0 1px 2px rgb(20 20 20 / .18), 0 10px 24px -12px rgb(20 20 20 / .28);
+      --ease-impact: cubic-bezier(.2, .9, .3, 1.25);
+      --grain-opacity: .035;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--f-body);
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--bleu-page);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; line-height: .95; margin: 0; }
+    p { margin: 0 0 1rem; }
+    a { color: inherit; }
+    img, svg { max-width: 100%; }
+    :focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: absolute; left: .75rem; top: -5rem; z-index: 100;
+      background: var(--paper); color: var(--ink); padding: .75rem 1rem;
+      font-weight: 700; text-decoration: none;
+    }
+    .skip-link:focus { top: .75rem; }
+
+    .wrap { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+    .pad { padding-block: clamp(3.5rem, 9vw, 7rem); }
+    .eyebrow {
+      display: inline-block; font-family: var(--f-data); font-size: .8125rem;
+      letter-spacing: .14em; text-transform: uppercase; font-weight: 700;
+    }
+    .hand { font-family: var(--f-hand); text-transform: none; letter-spacing: 0; }
+    .paper-title {
+      font-size: clamp(2rem, 9vw, 5.5rem);
+      color: var(--paper);
+      text-shadow: 2px 2px 0 var(--marine), 5px 5px 0 rgb(2 53 99 / .22);
+      letter-spacing: -.03em;
+      text-wrap: balance;
+    }
+    .paper-title--ink { color: var(--ink); text-shadow: 2px 2px 0 var(--rose); }
+    .lede { font-size: clamp(1.05rem, 2vw, 1.25rem); max-width: 58ch; }
+
+    /* ---------- Nav ---------- */
+    .nav {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--paper);
+      border-bottom: 2px solid var(--ink);
+    }
+    .nav-inner { display: flex; align-items: center; gap: .6rem; min-height: 4.25rem; }
+    .brand {
+      display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem;
+      text-decoration: none; font-family: var(--f-display); font-weight: 800;
+      text-transform: uppercase; letter-spacing: -.02em;
+    }
+    .brand-chips { display: inline-flex; gap: 2px; transform: rotate(-2deg); }
+    .brand-chips span {
+      background: var(--rose); color: var(--paper); padding: .15rem .28rem;
+      clip-path: var(--forme-bouton); font-size: 1rem; line-height: 1;
+    }
+    .brand small { font-family: var(--f-hand); font-size: 1.1rem; text-transform: none; color: var(--marine); white-space: nowrap; }
+    .nav-links { display: none; gap: 1.25rem; margin-left: auto; font-weight: 600; }
+    .nav-links a { text-decoration: none; padding: .5rem .25rem; }
+    .nav-links a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+    .nav .btn { margin-left: auto; }
+    @media (min-width: 860px) {
+      .nav-links { display: flex; }
+      .nav .btn { margin-left: 0; }
+    }
+
+    /* ---------- Boutons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 2.875rem; padding: .7rem 1.35rem;
+      font-family: var(--f-body); font-weight: 700; font-size: .9375rem;
+      text-transform: uppercase; letter-spacing: .04em; text-decoration: none;
+      color: var(--ink); background: var(--rose);
+      border: 2px solid var(--ink); clip-path: var(--forme-bouton);
+      cursor: pointer; white-space: nowrap;
+    }
+    @media (max-width: 520px) {
+      .nav .btn { font-size: .72rem; padding-inline: .8rem; }
+      .brand-chips span { font-size: .8rem; }
+      .brand small { display: none; }
+      .countdown > span:first-child { flex-basis: 100%; }
+      .countdown { gap: .25rem .7rem; }
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn--paper { background: var(--paper); }
+    .btn--ink { background: var(--ink); color: var(--paper); }
+    .btn--ghost { background: transparent; color: var(--paper); border-color: var(--paper); }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative; overflow: clip;
+      color: var(--paper);
+      background:
+        radial-gradient(120% 80% at 50% 0%, #7a2e6d 0%, transparent 55%),
+        radial-gradient(90% 90% at 85% 30%, #f867ba55 0%, transparent 60%),
+        var(--marine);
+      padding-block: clamp(2.5rem, 7vw, 5rem) clamp(2rem, 6vw, 4rem);
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    }
+    .hero-inner { position: relative; z-index: 1; display: grid; gap: 2.5rem; }
+    .hero-lockup { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .6rem; }
+    .hero-kicker { display: inline-flex; gap: .5rem; align-items: center; }
+    .hero-kicker::before, .hero-kicker::after { content: "✳"; color: var(--or); }
+    .hero-title {
+      font-size: clamp(3.1rem, 12vw, 7.5rem);
+      letter-spacing: -.045em;
+      color: var(--paper);
+      text-shadow: 3px 3px 0 var(--rose), 7px 7px 0 rgb(0 0 0 / .25);
+      transform: rotate(-1.5deg);
+    }
+    .hero-title .hand { display: block; font-size: .42em; color: var(--paper); transform: rotate(-3deg); margin-top: -.15em; }
+    .hero-sub { font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-top: 1rem; }
+    .hero-hint { font-family: var(--f-data); font-size: .75rem; letter-spacing: .1em; opacity: .8; }
+
+    /* ---------- Board ---------- */
+    .board {
+      background: var(--ink); color: var(--paper);
+      border: 2px solid var(--or); border-radius: .6rem;
+      padding: clamp(1rem, 3vw, 1.6rem);
+      max-width: 46rem; margin-inline: auto;
+      box-shadow: 0 18px 40px -24px rgb(0 0 0 / .8);
+    }
+    .board-head {
+      display: flex; justify-content: space-between; gap: 1rem;
+      border-bottom: 1px solid var(--or); padding-bottom: .75rem;
+      font-family: var(--f-data); text-transform: uppercase; letter-spacing: .08em;
+      font-size: .8125rem; color: var(--or);
+    }
+    .board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1rem; padding-block: 1rem; }
+    @media (min-width: 700px) { .board-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .board-col { min-width: 0; }
+    .board-col small {
+      display: block; font-family: var(--f-data); font-size: .6875rem;
+      letter-spacing: .12em; text-transform: uppercase; color: rgb(255 253 247 / .68);
+      margin-bottom: .35rem;
+    }
+    .tiles { display: flex; flex-wrap: nowrap; gap: 1px; }
+    .tile {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 0; height: 1.75rem; padding-inline: .1em;
+      background: color-mix(in srgb, var(--paper) 13%, var(--ink));
+      font-family: var(--f-data); font-weight: 700; font-size: clamp(.78rem, 2.4vw, 1rem);
+      line-height: 1; transform-origin: center;
+    }
+    .tile--accent { color: var(--or); }
+    .countdown {
+      display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem;
+      border-top: 1px solid var(--or); padding-top: .9rem;
+      font-family: var(--f-data); text-transform: uppercase; letter-spacing: .08em; font-size: .8125rem;
+    }
+    .countdown .unit { display: inline-flex; align-items: baseline; gap: .25rem; }
+    .countdown b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .countdown small { color: rgb(255 253 247 / .68); font-size: .6875rem; }
+
+    /* ---------- Sections ---------- */
+    .section { position: relative; }
+    .section--paper { background: var(--paper); }
+    .section--blue { background: var(--bleu-page); color: var(--paper); }
+    .section--marine { background: var(--marine); color: var(--paper); }
+    .section--rose { background: var(--rose); color: var(--ink); }
+    .section--sand { background: var(--sable); color: var(--ink); }
+    .section-head { display: grid; gap: .75rem; margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+    .section-head p { max-width: 60ch; }
+
+    .story-grid { display: grid; gap: 2rem; }
+    @media (min-width: 900px) {
+      .story-grid { grid-template-columns: 1.1fr .9fr; align-items: start; }
+    }
+    .stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; list-style: none; margin: 0; padding: 0; }
+    .stat {
+      background: var(--ciel); color: var(--ink); padding: .9rem;
+      clip-path: var(--forme-carte); border: 2px solid var(--ink);
+    }
+    .stat b { display: block; font-family: var(--f-display); font-size: 1.6rem; line-height: 1; }
+    .stat span { font-size: .8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+
+    /* ---------- Billets ---------- */
+    .passes { display: grid; gap: 1.5rem; }
+    @media (min-width: 780px) { .passes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pass {
+      position: relative; background: var(--paper); color: var(--ink);
+      border: 2px solid var(--ink); clip-path: var(--forme-billet);
+      padding: 1.25rem 1.25rem 1.4rem;
+      box-shadow: var(--shadow-paper);
+      display: grid; gap: .9rem;
+      transform: rotate(-1deg);
+    }
+    .pass:nth-child(2) { transform: rotate(1.2deg); }
+    .pass-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 2px dashed var(--ink); padding-bottom: .8rem; }
+    .pass-brand { font-family: var(--f-display); font-size: .95rem; letter-spacing: .08em; text-transform: uppercase; }
+    .pass-tier { font-family: var(--f-data); font-weight: 700; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+    .pass-route { display: grid; grid-template-columns: 1fr auto 1fr; gap: .5rem; align-items: end; }
+    .pass-code { font-family: var(--f-display); font-size: clamp(2rem, 6vw, 2.8rem); line-height: .9; }
+    .pass-code small { display: block; font-family: var(--f-body); font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase; margin-top: .35rem; }
+    .pass-plane { font-family: var(--f-data); font-size: 1.15rem; color: var(--marine); }
+    .pass-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; font-family: var(--f-data); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
+    @media (max-width: 520px) {
+      .pass-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .6875rem; }
+    }
+    .pass-meta small { display: block; font-size: .625rem; color: color-mix(in srgb, var(--ink) 62%, transparent); }
+    .pass-price { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; border-top: 2px dashed var(--ink); padding-top: .8rem; }
+    .pass-price b { font-family: var(--f-display); font-size: 1.75rem; }
+    .pass ul { margin: 0; padding-left: 1.1rem; font-size: .9375rem; }
+    .pass .btn { justify-self: start; }
+
+    /* ---------- Passeport / line-up ---------- */
+    .passport {
+      background: var(--paper); color: var(--ink);
+      border: 2px solid var(--ink); border-radius: .75rem;
+      padding: clamp(1rem, 3vw, 2rem);
+      box-shadow: var(--shadow-paper);
+      display: grid; gap: 1rem;
+      grid-template-columns: 1fr;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgb(248 103 186 / .12), transparent 30%),
+        radial-gradient(circle at 80% 80%, rgb(143 211 244 / .25), transparent 40%);
+    }
+    @media (min-width: 560px) {
+      .passport { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .visa {
+      position: relative; background: var(--paper); border: 2px solid var(--marine);
+      padding: .75rem; display: grid; gap: .5rem; min-height: 10rem;
+    }
+    .visa-top { display: flex; flex-wrap: wrap; gap: .15rem .5rem; justify-content: space-between; align-items: center; font-family: var(--f-data); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--marine); }
+    .visa-photo { aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--ciel); color: var(--marine); font-family: var(--f-display); font-size: 1.5rem; }
+    .visa:nth-child(2n) .visa-photo { background: var(--rose); color: var(--ink); }
+    .visa:nth-child(3n) .visa-photo { background: var(--sable); color: var(--ink); }
+    .visa h3 { font-size: 1.05rem; letter-spacing: -.01em; }
+    .visa dl { display: grid; grid-template-columns: auto 1fr; gap: .1rem .5rem; margin: 0; font-size: .75rem; }
+    .visa dt { color: var(--marine); text-transform: uppercase; letter-spacing: .06em; }
+    .visa dd { margin: 0; font-weight: 600; }
+    .visa--mystery { border-style: dashed; place-items: center; text-align: center; color: var(--marine); }
+    .visa--mystery .q { font-family: var(--f-display); font-size: 3.5rem; line-height: 1; }
+    .stamp {
+      position: absolute; right: -.5rem; top: -.6rem; width: 3.4rem; height: 3.4rem;
+      border: 2px solid var(--rose); border-radius: 50%;
+      display: grid; place-items: center; text-align: center;
+      font-family: var(--f-data); font-size: .5rem; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--marine); transform: rotate(-12deg); background: rgb(255 253 247 / .75);
+    }
+
+    /* ---------- Programme ---------- */
+    .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; position: relative; }
+    .timeline::before {
+      content: ""; position: absolute; inset-block: .6rem; left: .55rem;
+      border-left: 2px dashed var(--marine); opacity: .45;
+    }
+    .timeline li { position: relative; padding-left: 2rem; }
+    .timeline li::before {
+      content: ""; position: absolute; left: .1rem; top: .45rem;
+      width: .85rem; height: .85rem; border-radius: 50%;
+      background: var(--rose); border: 2px solid var(--marine);
+    }
+    .event-card {
+      background: var(--paper); border: 2px solid var(--ink); padding: .9rem 1rem;
+      display: grid; gap: .35rem; clip-path: var(--forme-carte);
+    }
+    .event-card .when { font-family: var(--f-data); font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+    .event-card h3 { font-size: 1.1rem; }
+    .badge {
+      justify-self: start; font-family: var(--f-data); font-size: .625rem;
+      letter-spacing: .1em; text-transform: uppercase; padding: .2rem .45rem;
+      background: var(--ciel); color: var(--ink); border: 1px solid var(--ink);
+    }
+    .badge--option { background: var(--sable); }
+    .badge--surprise { background: var(--rose); color: var(--ink); }
+
+    /* ---------- Pile photos ---------- */
+    .pile { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    @media (min-width: 820px) { .pile { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; } }
+    .pile-card {
+      appearance: none; border: 0; padding: .55rem .55rem 2.4rem; margin: 0;
+      background: var(--paper); color: var(--ink); box-shadow: var(--shadow-paper);
+      cursor: pointer; text-align: left; display: grid; gap: .5rem;
+      transform: rotate(var(--r, -2deg));
+      transition: transform .28s var(--ease-impact), box-shadow .28s;
+    }
+    .pile-card:nth-child(2) { --r: 2deg; }
+    .pile-card:nth-child(3) { --r: -1deg; }
+    .pile-card:nth-child(4) { --r: 3deg; }
+    .pile-card:hover { transform: rotate(0deg) translateY(-4px); }
+    .pile-card.is-choisie { transform: rotate(0deg) translateY(-10px) scale(1.02); box-shadow: 0 18px 36px -16px rgb(0 0 0 / .55); }
+    .pile-photo { aspect-ratio: 4 / 5; background: var(--photo, var(--ciel)); position: relative; overflow: hidden; }
+    .pile-photo::after {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 25%, rgb(255 253 247 / .55), transparent 45%),
+                  repeating-linear-gradient(115deg, transparent 0 12px, rgb(0 0 0 / .08) 12px 13px);
+    }
+    .pile-card:nth-child(2) .pile-photo { --photo: var(--rose); }
+    .pile-card:nth-child(3) .pile-photo { --photo: var(--sable); }
+    .pile-card:nth-child(4) .pile-photo { --photo: var(--palmier); }
+    .pile-card b { font-family: var(--f-display); font-size: .8rem; line-height: 1.15; }
+    .pile-card span { font-family: var(--f-hand); font-size: 1rem; }
+
+    /* ---------- FAQ ---------- */
+    .faq-list { display: grid; gap: .75rem; max-width: 52rem; }
+    .faq-item { background: var(--paper); border: 2px solid var(--ink); }
+    .faq-item summary {
+      cursor: pointer; list-style: none; padding: 1rem 3rem 1rem 1rem; position: relative;
+      font-weight: 700;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: "+"; position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+      font-family: var(--f-display); font-size: 1.25rem; color: var(--rose);
+    }
+    .faq-item[open] summary::after { content: "–"; }
+    .faq-item .answer { padding: 0 1rem 1rem; max-width: 62ch; }
+    .faq-item .answer p { margin: 0; }
+
+    /* ---------- Last call ---------- */
+    .lastcall { position: relative; overflow: clip; }
+    .lastcall-title { font-size: clamp(3rem, 11vw, 8rem); letter-spacing: -.04em; line-height: .88; }
+    .lastcall-grid { display: grid; gap: 2rem; }
+    @media (min-width: 900px) { .lastcall-grid { grid-template-columns: 1.2fr .8fr; align-items: end; } }
+    .signup { display: grid; gap: .6rem; max-width: 26rem; }
+    .signup label { font-weight: 700; }
+    .signup input[type="email"] {
+      min-height: 2.875rem; padding: .6rem .8rem; border: 2px solid var(--ink);
+      background: var(--paper); font: inherit; color: var(--ink);
+    }
+    .signup .btn { justify-self: start; }
+    .signup .hint { font-size: .8125rem; margin: 0; }
+    .signup .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .signup [role="status"] { font-weight: 700; }
+
+    /* ---------- Footer ---------- */
+    .footer { background: var(--sable); color: var(--ink); }
+    .footer-grid { display: grid; gap: 2rem; }
+    @media (min-width: 760px) { .footer-grid { grid-template-columns: 1.4fr .6fr .6fr; } }
+    .footer h2 { font-size: 1.05rem; margin-bottom: .6rem; }
+    .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+    .footer a { text-decoration-thickness: 2px; text-underline-offset: 2px; }
+    .legal { border-top: 2px solid var(--ink); margin-top: 2rem; padding-top: 1rem; font-size: .8125rem; display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    @media (scripting: none) {
+      .board { opacity: 1; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MusicEvent",
+    "name": "La Fibre Trip XXL",
+    "startDate": "2027-06-03",
+    "endDate": "2027-06-06",
+    "eventStatus": "https://schema.org/EventScheduled",
+    "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+    "location": { "@type": "Place", "name": "Malte", "address": { "@type": "PostalAddress", "addressCountry": "MT" } },
+    "offers": { "@type": "Offer", "price": "200", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://exemple.fr/billets" }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#haut">
+        <span class="sr-only">La Fibre Trip XXL — accueil</span>
+        <span class="brand-chips" aria-hidden="true"><span>L</span><span>a</span><span>F</span><span>i</span><span>b</span><span>r</span><span>e</span></span>
+        <small>Trip XXL</small>
+      </a>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#festival">Le festival</a>
+        <a href="#billets">Billets</a>
+        <a href="#lineup">Line-up</a>
+        <a href="#programme">Programme</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn" href="#billets">Réserver mon billet</a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <!-- HERO -->
+    <section class="hero" id="haut" aria-labelledby="titre-hero">
+      <div class="wrap hero-inner">
+        <div class="hero-lockup">
+          <p class="hero-kicker eyebrow">Festival afro-francophone</p>
+          <h1 class="hero-title" id="titre-hero">
+            <span class="sr-only">La Fibre Trip XXL, Malte, du 3 au 6 juin 2027</span>
+            <span aria-hidden="true">La Fibre <span class="hand">Trip XXL</span></span>
+          </h1>
+          <p class="hero-sub">Malte · 3–6 juin 2027</p>
+          <div class="hero-actions">
+            <a class="btn" href="#billets">Réserver mon billet</a>
+            <a class="btn btn--ghost" href="#lineup">Voir le line-up</a>
+          </div>
+        </div>
+
+        <div class="board" data-board aria-label="Informations du festival">
+          <div class="board-head">
+            <span>La Fibre Air</span>
+            <span>Billetterie ouverte</span>
+          </div>
+          <div class="board-grid" aria-hidden="true">
+            <div class="board-col">
+              <small>Vol</small>
+              <p class="tiles"><span class="tile" data-flap-tile>L</span><span class="tile" data-flap-tile>F</span><span class="tile" data-flap-tile>T</span><span class="tile" data-flap-tile>R</span><span class="tile" data-flap-tile>I</span><span class="tile" data-flap-tile>P</span><span class="tile" data-flap-tile>2</span><span class="tile" data-flap-tile>7</span></p>
+            </div>
+            <div class="board-col">
+              <small>Destination</small>
+              <p class="tiles"><span class="tile tile--accent" data-flap-tile>M</span><span class="tile tile--accent" data-flap-tile>A</span><span class="tile tile--accent" data-flap-tile>L</span><span class="tile tile--accent" data-flap-tile>T</span><span class="tile tile--accent" data-flap-tile>A</span></p>
+            </div>
+            <div class="board-col">
+              <small>Dates</small>
+              <p class="tiles"><span class="tile" data-flap-tile>0</span><span class="tile" data-flap-tile>3</span><span class="tile" data-flap-tile>–</span><span class="tile" data-flap-tile>0</span><span class="tile" data-flap-tile>6</span><span class="tile" data-flap-tile>·</span><span class="tile" data-flap-tile>2</span><span class="tile" data-flap-tile>7</span></p>
+            </div>
+            <div class="board-col">
+              <small>Billetterie</small>
+              <p class="tiles"><span class="tile tile--accent" data-flap-tile>O</span><span class="tile tile--accent" data-flap-tile>U</span><span class="tile tile--accent" data-flap-tile>V</span><span class="tile tile--accent" data-flap-tile>E</span><span class="tile tile--accent" data-flap-tile>R</span><span class="tile tile--accent" data-flap-tile>T</span><span class="tile tile--accent" data-flap-tile>E</span></p>
+            </div>
+          </div>
+          <dl class="sr-only">
+            <dt>Vol</dt><dd>LFTRIP27</dd>
+            <dt>Destination</dt><dd>Malte</dd>
+            <dt>Dates</dt><dd>3 au 6 juin 2027</dd>
+            <dt>Billetterie</dt><dd>Ouverte</dd>
+          </dl>
+          <p class="countdown" data-countdown data-target="2027-06-02T22:00:00Z">
+            <span>Départ dans</span>
+            <span class="unit"><b data-unit="j">173</b><small>j</small></span>
+            <span class="unit"><b data-unit="h">17</b><small>h</small></span>
+            <span class="unit"><b data-unit="min">29</b><small>min</small></span>
+            <span class="unit"><b data-unit="s">11</b><small>s</small></span>
+          </p>
+        </div>
+        <p class="hero-hint">Fais défiler pour prendre ton billet ↓</p>
+      </div>
+    </section>
+
+    <!-- STORY -->
+    <section class="section section--paper pad" id="festival" aria-labelledby="titre-festival">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">L'histoire</span>
+          <h2 class="paper-title paper-title--ink" id="titre-festival">Le voyage</h2>
+          <p class="lede">La Fibre s'envole pour son premier voyage de groupe géant. Quatre jours à Malte, entre concerts à la plage, soirées à thème et boat party.</p>
+        </div>
+        <div class="story-grid">
+          <div>
+            <p>On emporte nos musiques et nos ambiances : afro, french music, dancehall, coupé-décalé, ndombolo. Des DJs francophones, une scène les pieds dans le sable, et une vibe qu'on connaît bien.</p>
+            <p>Tout est pensé pour que tu n'aies qu'une chose à faire : réserver, faire ta valise, et nous retrouver à Malte.</p>
+          </div>
+          <ul class="stat-row">
+            <li class="stat"><b>4</b><span>jours</span></li>
+            <li class="stat"><b>5</b><span>DJs</span></li>
+            <li class="stat"><b>1</b><span>boat party</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- BILLETS -->
+    <section class="section section--rose pad" id="billets" aria-labelledby="titre-billets">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Billetterie</span>
+          <h2 class="paper-title paper-title--ink" id="titre-billets">Choisis ton siège</h2>
+          <p class="lede">Deux façons de vivre le festival. Paiement en 2, 3 ou 4 fois disponible.</p>
+        </div>
+        <div class="passes">
+          <article class="pass" aria-labelledby="pass-ga">
+            <div class="pass-top">
+              <span class="pass-brand">La Fibre Air</span>
+              <span class="pass-tier">General admission</span>
+            </div>
+            <div class="pass-route">
+              <p class="pass-code">CDG<small>Paris</small></p>
+              <span class="pass-plane" aria-hidden="true">✈</span>
+              <p class="pass-code">MLA<small>Malta</small></p>
+            </div>
+            <div class="pass-meta">
+              <span>Passager<small>Vous</small></span>
+              <span>Vol<small>LFTRIP27</small></span>
+              <span>Dates<small>03–06 juin 27</small></span>
+            </div>
+            <div class="pass-price">
+              <h3 id="pass-ga">General Admission</h3>
+              <b>200 €</b>
+            </div>
+            <ul>
+              <li>Concerts à la plage et soirées en boîte</li>
+              <li>Du 3 au 6 juin</li>
+              <li>Boat party en option</li>
+            </ul>
+            <a class="btn btn--ink" href="#billets">Réserver mon billet</a>
+          </article>
+
+          <article class="pass" aria-labelledby="pass-vip">
+            <div class="pass-top">
+              <span class="pass-brand">La Fibre Air</span>
+              <span class="pass-tier">VIP</span>
+            </div>
+            <div class="pass-route">
+              <p class="pass-code">CDG<small>Paris</small></p>
+              <span class="pass-plane" aria-hidden="true">✈</span>
+              <p class="pass-code">MLA<small>Malta</small></p>
+            </div>
+            <div class="pass-meta">
+              <span>Passager<small>Vous</small></span>
+              <span>Vol<small>LFTRIP27</small></span>
+              <span>Siège<small>1A</small></span>
+            </div>
+            <div class="pass-price">
+              <h3 id="pass-vip">VIP</h3>
+              <b>300 €</b>
+            </div>
+            <ul>
+              <li>Tout le General Admission</li>
+              <li>Pas de queue, placé devant</li>
+              <li>Tarif réduit sur la boat party</li>
+            </ul>
+            <a class="btn btn--ink" href="#billets">Réserver mon billet</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- LINE-UP -->
+    <section class="section section--blue pad" id="lineup" aria-labelledby="titre-lineup">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Line-up</span>
+          <h2 class="paper-title" id="titre-lineup">Ils embarquent</h2>
+          <p>Ouvre le passeport : les artistes sont annoncés un par un. Les visas 03 à 07 restent à tamponner.</p>
+        </div>
+        <div class="passport">
+          <article class="visa">
+            <div class="visa-top"><span>Visas · N° 01</span><span>Malta</span></div>
+            <div class="visa-photo" aria-hidden="true">DS</div>
+            <h3>DJ Shiiva</h3>
+            <dl><dt>Style</dt><dd>Amapiano</dd><dt>Passage</dt><dd>Jeu 3 juin</dd></dl>
+            <span class="stamp" aria-hidden="true">Malta<br>2027</span>
+          </article>
+          <article class="visa">
+            <div class="visa-top"><span>Visas · N° 02</span><span>Malta</span></div>
+            <div class="visa-photo" aria-hidden="true">DL</div>
+            <h3>DJ Lass</h3>
+            <dl><dt>Style</dt><dd>Afrobeats</dd><dt>Passage</dt><dd>Sam 5 juin</dd></dl>
+            <span class="stamp" aria-hidden="true">Malta<br>2027</span>
+          </article>
+          <article class="visa visa--mystery" aria-label="Artiste à venir, visa 03">
+            <div class="visa-top"><span>Visas · N° 03</span><span>À venir</span></div>
+            <p class="q" aria-hidden="true">?</p>
+            <p>Annonce bientôt</p>
+          </article>
+          <article class="visa visa--mystery" aria-label="Artiste à venir, visa 04">
+            <div class="visa-top"><span>Visas · N° 04</span><span>À venir</span></div>
+            <p class="q" aria-hidden="true">?</p>
+            <p>Annonce bientôt</p>
+          </article>
+          <article class="visa visa--mystery" aria-label="Artiste à venir, visa 05">
+            <div class="visa-top"><span>Visas · N° 05</span><span>À venir</span></div>
+            <p class="q" aria-hidden="true">?</p>
+            <p>Annonce bientôt</p>
+          </article>
+          <article class="visa visa--mystery" aria-label="Artiste à venir, visa 06">
+            <div class="visa-top"><span>Visas · N° 06</span><span>À venir</span></div>
+            <p class="q" aria-hidden="true">?</p>
+            <p>Annonce bientôt</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRAMME -->
+    <section class="section section--paper pad" id="programme" aria-labelledby="titre-programme">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Programme</span>
+          <h2 class="paper-title paper-title--ink" id="titre-programme">Le plan de vol</h2>
+          <p>Retrait des bracelets les mercredi 2 et jeudi 3 juin, à Malte. Le lieu sera annoncé avant le départ.</p>
+        </div>
+        <ol class="timeline">
+          <li>
+            <div class="event-card">
+              <span class="when">Jeu 3 juin · 22h–04h</span>
+              <h3>Soirée de bienvenue</h3>
+              <span class="badge">Inclus dans le billet</span>
+            </div>
+          </li>
+          <li>
+            <div class="event-card">
+              <span class="when">Ven 4 juin</span>
+              <h3>Boat party</h3>
+              <span class="badge badge--option">En option</span>
+            </div>
+          </li>
+          <li>
+            <div class="event-card">
+              <span class="when">Sam 5 juin · 16h–22h</span>
+              <h3>Concert à la plage</h3>
+              <span class="badge">Armier Beach</span>
+            </div>
+          </li>
+          <li>
+            <div class="event-card">
+              <span class="when">Dim 6 juin</span>
+              <h3>Show d'au revoir</h3>
+              <span class="badge badge--surprise">Surprise</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- GALERIE -->
+    <section class="section section--marine pad" aria-labelledby="titre-galerie">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">L'énergie La Fibre</span>
+          <h2 class="paper-title" id="titre-galerie">La vibe qu'on emmène</h2>
+          <p>Touche une photo pour la mettre en avant. Quatre souvenirs, une seule promesse.</p>
+        </div>
+        <div class="pile" data-pile aria-describedby="pile-hint">
+          <button class="pile-card" type="button" data-card>
+            <span class="pile-photo" aria-hidden="true"></span>
+            <b>Fête de la Musique</b><span>Paris · 2025</span>
+          </button>
+          <button class="pile-card" type="button" data-card>
+            <span class="pile-photo" aria-hidden="true"></span>
+            <b>La Fibre Congo</b><span>Brazzaville · 2024</span>
+          </button>
+          <button class="pile-card" type="button" data-card>
+            <span class="pile-photo" aria-hidden="true"></span>
+            <b>Ntaba de London</b><span>Londres · 2024</span>
+          </button>
+          <button class="pile-card" type="button" data-card>
+            <span class="pile-photo" aria-hidden="true"></span>
+            <b>Team PSG</b><span>Paris · 2023</span>
+          </button>
+        </div>
+        <p id="pile-hint" class="sr-only">Chaque photo est un bouton ; la sélection est visuelle et n'ouvre pas de vue détaillée dans cette démo.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section--paper pad" id="faq" aria-labelledby="titre-faq">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">FAQ</span>
+          <h2 class="paper-title paper-title--ink" id="titre-faq">Avant de faire ta valise</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" name="faq" open>
+            <summary>Peut-on payer en plusieurs fois ?</summary>
+            <div class="answer"><p>Oui, en 2, 3 ou 4 fois. Réserve depuis le site de Shotgun, sur ton téléphone ou ton ordinateur.</p></div>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>La boat party est-elle comprise dans le billet ?</summary>
+            <div class="answer"><p>Non, elle est en option : le pass s'achète en plus du billet.</p></div>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>Où et quand récupérer mon bracelet ?</summary>
+            <div class="answer"><p>Le mercredi 2 et le jeudi 3 juin, à Malte. Le lieu exact sera annoncé avant le départ.</p></div>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>Je ne peux plus venir, que faire de mon billet ?</summary>
+            <div class="answer"><p>Tu peux le revendre en toute sécurité sur l'application Shotgun.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAST CALL -->
+    <section class="section section--rose pad lastcall" aria-labelledby="titre-lastcall">
+      <div class="wrap lastcall-grid">
+        <div>
+          <span class="eyebrow">Embarquement</span>
+          <h2 class="lastcall-title" id="titre-lastcall">Le 3 juin 2027, à Malte</h2>
+          <p class="lede">Il reste des billets. Après le 6 juin, il faudra attendre la prochaine édition.</p>
+          <p><a class="btn btn--ink" href="#billets">Réserver mon billet</a></p>
+        </div>
+        <form class="signup" action="https://exemple.fr/newsletter" method="post" data-signup>
+          <label for="email">Ton e-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="toi@exemple.fr">
+          <button class="btn btn--paper" type="submit">Me prévenir du line-up</button>
+          <p class="hint">Ton e-mail sert uniquement à t'annoncer le line-up.</p>
+          <div class="hp" aria-hidden="true">
+            <label for="website">Ne pas remplir</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <p role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer pad">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <h2>La Fibre Trip XXL</h2>
+          <p>Nos musiques, notre vibe, sans frontières. Du 3 au 6 juin 2027 à Malte.</p>
+          <p><a href="mailto:contact@exemple.fr">contact@exemple.fr</a></p>
+        </div>
+        <div>
+          <h2>Le site</h2>
+          <ul>
+            <li><a href="#festival">Le festival</a></li>
+            <li><a href="#lineup">Line-up</a></li>
+            <li><a href="#billets">Billetterie</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Nous suivre</h2>
+          <ul>
+            <li><a href="https://www.instagram.com/" rel="noopener">Instagram</a></li>
+            <li><a href="#faq">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legal"><span>© 2027 La Fibre</span><span>Mentions légales · Politique de confidentialité · Cookies</span></p>
+    </div>
+  </footer>
+
+  <script type="module">
+    /* Démo autonome : en projet, importe assets/poster-patterns.js. */
+    const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function initBoard(root) {
+      const tiles = [...root.querySelectorAll("[data-flap-tile]")];
+      if (!tiles.length) return;
+      if (reduce()) { root.classList.add("is-pret"); return; }
+      tiles.forEach((tile, index) => {
+        tile.animate(
+          [{ transform: "rotateX(-92deg)", opacity: .2 }, { transform: "rotateX(0)", opacity: 1 }],
+          { duration: 520, delay: index * 28, easing: "cubic-bezier(.3,.2,.3,1)", fill: "backwards" }
+        );
+      });
+      root.classList.add("is-pret");
+    }
+
+    function initPile(root) {
+      const cards = [...root.querySelectorAll("[data-card]")];
+      cards.forEach((card) => {
+        card.addEventListener("click", () => {
+          const active = card.classList.contains("is-choisie");
+          cards.forEach((other) => other.classList.remove("is-choisie"));
+          card.classList.toggle("is-choisie", !active);
+        });
+      });
+      if (reduce() || !("IntersectionObserver" in window)) return;
+      const io = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        cards.forEach((card, index) => {
+          card.animate(
+            [
+              { opacity: 0, transform: `translateY(-40%) rotate(${[-7, 5, -4, 6][index % 4]}deg)` },
+              { opacity: 1, transform: "translateY(0) rotate(var(--r, -2deg))" },
+            ],
+            { duration: 620, delay: index * 70, easing: "cubic-bezier(.2,.9,.3,1.25)", fill: "backwards" }
+          );
+        });
+      }, { threshold: .35 });
+      io.observe(root);
+    }
+
+    function initCountdown(root) {
+      const end = new Date(root.dataset.target).getTime();
+      if (!Number.isFinite(end)) return;
+      const units = new Map([...root.querySelectorAll("[data-unit]")].map((el) => [el.dataset.unit, el]));
+      const pad = (n) => String(n).padStart(2, "0");
+      const tick = () => {
+        const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+        const values = { j: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), min: Math.floor(s % 3600 / 60), s: s % 60 };
+        for (const [unit, el] of units) el.textContent = pad(values[unit] ?? 0);
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    const board = document.querySelector("[data-board]");
+    if (board) initBoard(board);
+    const pile = document.querySelector("[data-pile]");
+    if (pile) initPile(pile);
+    const countdown = document.querySelector("[data-countdown]");
+    if (countdown) initCountdown(countdown);
+
+    const form = document.querySelector("[data-signup]");
+    if (form) {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const status = form.querySelector('[role="status"]');
+        if (status) status.textContent = "Merci, on te prévient dès la prochaine annonce.";
+        form.reset();
+      });
+    }
+  </script>
+</body>
+</html>

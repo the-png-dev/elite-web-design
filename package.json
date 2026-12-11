@@ -1,8 +1,8 @@
 {
   "name": "elite-web-design",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "private": true,
-  "description": "Agent skill for elite web design and frontend engineering: OKLCH tokens, Tailwind v4, WCAG AA, performance and automated auditing.",
+  "description": "Agent skill for elite web design and frontend engineering: concept-led event/campaign sites, poster archetypes, OKLCH or flat-ink tokens, Tailwind v4, Astro/vanilla patterns, WCAG AA, performance and automated auditing.",
   "license": "MIT",
   "type": "module",
   "scripts": {

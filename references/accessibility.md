@@ -96,6 +96,12 @@ Le starter `design-tokens.css` est calibré AA ; `scripts/check-contrast.mjs` le
 - Vidéo autoplay : `muted`, `playsinline`, bouton pause, pas de son surprise.
 - Sous-titres pour les vidéos avec parole ; transcription si possible.
 - `alt` descriptif pour les images informatives ; `alt=""` pour le décoratif.
+- **Titres en SVG** : le texte réel reste dans le DOM (`sr-only` visible par les lecteurs d'écran) ; le SVG décoratif est `aria-hidden="true"`. Un `h1` ne doit pas exister uniquement sous forme de paths.
+- **Split-flap / tableau animé** : un `<dl>` (ou un texte `sr-only`) porte les mêmes valeurs que les tuiles ; le visuel est `aria-hidden`.
+- **Loader plein écran** : bouton « passer » focusable, `overflow` rendu au document dans tous les cas (timeout, erreur, reduced-motion, no-JS).
+- **Marquee / ticker** : la copie dupliquée est `aria-hidden="true"`, la première occurrence reste lisible, pause au hover/focus.
+- **Parité tap/hover** : toute information ou action révélée au survol doit être accessible au clic/tap et au clavier.
+- **Objets rotationnés/découpés** : le focus ring reste visible (wrapper ou `outline` externe) et la cible tactile reste ≥ 44 px.
 
 ---
 
@@ -106,7 +112,9 @@ Le starter `design-tokens.css` est calibré AA ; `scripts/check-contrast.mjs` le
 3. **Reflow 320 px** : pas d'overflow.
 4. **axe-core** : `node scripts/audit-ui.mjs` (violations WCAG 2.0/2.1/2.2 AA).
 5. **Lecteur d'écran** : VoiceOver (macOS) ou NVDA (Windows), smoke test sur le parcours principal.
-6. **Les deux thèmes** : contraste et focus vérifiés en clair et en sombre.
+6. **Les deux thèmes** : contraste et focus vérifiés en clair et en sombre. En mono-thème, vérifie chaque paire encre/fond.
+7. **Lecteur d'écran sur un titre-image** : le titre est annoncé une fois, avec le texte réel, pas lettre par lettre.
+8. **Loader** : `Escape`/bouton passer, contenu accessible après timeout, no-JS.
 
 ---
 

@@ -42,6 +42,8 @@ const required = [
   "README.md",
   "LICENSE",
   "assets/design-tokens.css",
+  "assets/poster-tokens.css",
+  "assets/poster-patterns.js",
   "assets/craft-patterns.tsx",
   "assets/animation-patterns.tsx",
   "assets/gsap-patterns.tsx",
@@ -59,7 +61,9 @@ const required = [
   "examples/motion-lab.html",
   "examples/three-scene.html",
   "examples/gsap-lab.html",
+  "examples/poster-page.html",
   "references/process-and-brief.md",
+  "references/event-and-campaign-pages.md",
   "references/layout-and-composition.md",
   "references/product-ui-and-apps.md",
   "references/media-and-visuals.md",
@@ -84,6 +88,7 @@ const required = [
   "references/copywriting.md",
   "references/accessibility.md",
   "references/theming-and-platform.md",
+  "references/stack-astro-vanilla.md",
 ];
 for (const file of required) {
   ok(`fichier requis : ${file}`, fs.existsSync(path.join(root, file)));

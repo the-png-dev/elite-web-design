@@ -1,5 +1,40 @@
 # Changelog
 
+## 4.3.0 — 2026-12-11
+
+### Ajouté — sites d'événement, campagnes & archétype Pop Poster
+
+- **6e archétype `Pop Poster / Événementiel`** : encres plates, découpes, matière imprimée, objets diégétiques, DoD dédiée (test à 5 s, niveaux de gris, 320 px, AA par champ).
+- **Phase 0.5 — Concept & monde** : phrase-concept, lexique, table objet → fonction, 3–5 dispositifs signature, garde-fous (prix/dates/lieux littéraux). Appliquée dans `SKILL.md` et `references/process-and-brief.md`.
+- **`references/event-and-campaign-pages.md`** : anatomie complète (hero, board, billetterie, line-up, programme, galerie, FAQ, last call, newsletter), cycle de campagne, états sold out, JSON-LD Event, contenus à exiger, checklist.
+- **`references/stack-astro-vanilla.md`** : matrice de décision (Astro vs Next), îlots, scripts vanilla, contrat CSS↔JS (`--pages`, `--course`), Lenis, budget.
+- **`assets/poster-tokens.css`** : palette d'affiche AA, rôles typographiques, `clip-path` tokenisés, rotations, ombres papier, textures, durées d'objet, bloc `@contrast-pairs`.
+- **`assets/poster-patterns.js`** : `initBoard` (split-flap), `initCardPile` (distribution + tap), `initCountdown` — vanilla, reduced-motion, cleanup.
+- **`examples/poster-page.html`** : golden path événement complet (board, billets, passeport, pile, programme, FAQ, newsletter, JSON-LD), testé 390/1440 sans overflow ni erreur console.
+
+### Modifié — direction, typographie, médias, mouvement
+
+- **Typographie par rôles** : 2 familles par défaut, 3–5 pour un Pop Poster (marque, display, corps, données, manuscrite), ≤ 6 fichiers, ≤ 2 preloads. Remplace la règle « 2–3 familles ».
+- **Palette** : OKLCH dual-theme par défaut ; encres plates mono-thème pour l'affiche. AA calculé **par paire encre/fond** (le blanc sur rose/bleu moyen échoue souvent).
+- **Titres en SVG** : texte réel + `sr-only`, `aria-hidden` sur le décor, `h1` lisible, limites i18n/poids/SEO. L'exception est intégrée à `seo-and-semantics.md`.
+- **Textures print** : grain, trame, misregistration, die-cut, perforation, sticker, avec garde-fous de contraste et de performance.
+- **Vidéo hero** : échelle AV1 → HEVC → H.264, poster portrait/paysage, `preload="none"`, démarrage après loader, pause, reduced-motion, budget 2–4 Mo.
+- **Objets physiques** : split-flap, pile, billet, passeport, tampon — machine à états, WAAPI, tap tactile, `dl.sr-only`, version statique.
+- **Loader** : Act 0, ≤ 2,5 s, toujours skippable, verrou de scroll libéré, no-JS, reduced-motion, pas de faux pourcentage.
+- **Composition d'affiche** : lockup, collage, champs de couleur, board, règles de débord/rotation.
+- **Craft** : découpes tokenisées, rotations déterministes, matière imprimée, focus ring sur objets clipés.
+- **Copy événementiel** : voix, logistique littérale, tiers, FAQ, urgence honnête, microcopy diégétique, honeypot.
+- **A11y** : titres-image, split-flap, loader, marquee, parité tap/hover, objets rotationnés.
+- **SEO** : JSON-LD `Event`/`MusicEvent`/`Festival`, cycle de campagne, hreflang `x-default`.
+- **Performance** : budget fontes par rôles, vidéo, textures.
+
+### Modifié — outillage
+
+- `scripts/check-contrast.mjs` : parse `oklch`, hex et `rgb()`, gère l'alpha, lit les blocs `@contrast-pairs`, vérifie `design-tokens.css` **et** `poster-tokens.css` par défaut, sortie JSON multi-fichiers.
+- `scripts/audit-ui.mjs` : nouveaux contrôles — titres sans texte réel, vidéos (poster/playsinline/nom), loader sans bouton passer, scroll verrouillé, budget de familles de fontes.
+- `scripts/validate-skill.mjs` : nouveaux fichiers requis.
+- `README.md`, `README.en.md`, `examples/README.md` : documentent l'archétype, la stack Astro, le golden path et les nouvelles commandes.
+
 ## 4.2.0 — 2026-12-05
 
 ### Ajouté — intégration GSAP officielle
